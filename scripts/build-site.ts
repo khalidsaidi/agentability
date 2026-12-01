@@ -53,7 +53,7 @@ const SITE = "https://agentability.org";
 const ISSUE_NEW = "https://github.com/khalidsaidi/agentability/issues/new?template=audit-request.yml";
 const INDEXNOW_KEY = "4e1abda486c0a02493e7b6520d2ae99b";
 // Bump when evergreen copy (methodology, docs, support, privacy) changes; it feeds sitemap lastmod.
-const SITE_CONTENT_UPDATED = "2026-11-28";
+const SITE_CONTENT_UPDATED = "2026-12-01";
 // A daily feed that carries every episode ever grows without bound and readers
 // re-download it on every poll. Thirty is roughly a month of the show.
 const FEED_ITEMS = 30;
@@ -1186,14 +1186,14 @@ they actually are for an agent.</p>
 <div id="checkout" class="chk-out" aria-live="polite" hidden></div>
 <script src="${CHECK_JS_SRC}" defer></script>
 <div class="addai rise d4" id="add-to-ai">
-  <p class="addai-h">Or check sites from inside your AI assistant</p>
+  <p class="addai-h">Or check sites from inside ChatGPT or Claude</p>
   <div class="addai-url"><code>https://agentability.org/mcp</code><button class="chk-copy" type="button" data-copy="https://agentability.org/mcp" data-where="home">Copy</button></div>
   <ul class="addai-steps">
-    <li><b>ChatGPT</b> Plugins &rarr; Add &rarr; Add custom MCP server. Paste the address, Authentication &ldquo;No authentication&rdquo;.</li>
-    <li><b>Claude</b> <a href="https://claude.ai/directory/connectors/agentability">Add it from Claude&rsquo;s directory</a></li>
+    <li><b>ChatGPT</b> <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b0b1dfc73e48191ba8bbe65836b719f">Install the Agentability plugin</a></li>
+    <li><b>Claude</b> <a href="https://claude.ai/directory/connectors/agentability">Add the Agentability connector</a></li>
     <li><b>Cursor</b> <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=agentability&config=eyJ1cmwiOiJodHRwczovL2FnZW50YWJpbGl0eS5vcmcvbWNwIn0=">Add</a> &middot; <b>VS Code</b> <a href="vscode:mcp/install?%7B%22name%22%3A%22agentability%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//agentability.org/mcp%22%7D">Add</a> &middot; <a href="/support/#use-in-your-ai">All the ways</a></li>
   </ul>
-  <p class="addai-note">An MCP server: no account, no key. Then ask &ldquo;can AI agents use example.com?&rdquo;</p>
+  <p class="addai-note">Listed in ChatGPT&rsquo;s and Claude&rsquo;s directories. Other tools: paste the address above as an MCP server; no account, no key. Then ask &ldquo;can AI agents use example.com?&rdquo;</p>
 </div>
 <p class="orient rise d4">New here? <a href="/fieldtest/${latest.date}/">Watch an agent try and fail</a> ·
 <a href="/ai-index/">look up a site's score</a> · <a href="/guides/ai-readiness-audit-checklist/">fix your own site</a> ·
@@ -1887,13 +1887,13 @@ TypeScript file</a> — reproduce any number on this site with plain HTTP reques
 <script src="${CHECK_JS_SRC}" defer></script>
 <h2 id="use-in-your-ai">Use it inside your AI assistant</h2>
 <p class="lede">Agentability is also an MCP server, so Claude, ChatGPT, Cursor and other AI tools can check sites for you
-directly. Agentability has offered this since January 2026. The server is <code>https://agentability.org/mcp</code>; it needs no
+directly. It is listed in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b0b1dfc73e48191ba8bbe65836b719f">ChatGPT&rsquo;s plugin directory</a> and <a href="https://claude.ai/directory/connectors/agentability">Claude&rsquo;s connector directory</a>, and has offered an MCP server since January 2026. The server is <code>https://agentability.org/mcp</code>; it needs no
 account or key, and it gives your assistant three tools: <b>check_site</b> (a live check),
 <b>lookup_index</b> (a site's score in the weekly Index) and <b>get_findings</b> (the headline numbers).</p>
 <ul class="lede">
 <li><b>Claude Code:</b> <code>claude mcp add --transport http agentability https://agentability.org/mcp</code></li>
-<li><b>Claude (web and desktop):</b> <a href="https://claude.ai/directory/connectors/agentability">add Agentability from Claude&rsquo;s connector directory</a>, or Settings &rarr; Connectors &rarr; Add custom connector and paste the server address.</li>
-<li><b>ChatGPT:</b> Plugins &rarr; Add &rarr; Add custom MCP server. Paste the server address, set Authentication to &ldquo;No authentication&rdquo;, tick the acknowledgement and create it. Then type <code>@Agentability</code> in a chat.</li>
+<li><b>Claude (web and desktop):</b> <a href="https://claude.ai/directory/connectors/agentability">add the Agentability connector</a> from Claude&rsquo;s connector directory.</li>
+<li><b>ChatGPT:</b> <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b0b1dfc73e48191ba8bbe65836b719f">install the Agentability plugin</a> from ChatGPT&rsquo;s plugin directory, then type <code>@Agentability</code> in a chat.</li>
 <li><b>Cursor:</b> <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=agentability&config=eyJ1cmwiOiJodHRwczovL2FnZW50YWJpbGl0eS5vcmcvbWNwIn0=">add to Cursor</a>. <b>VS Code:</b> <a href="vscode:mcp/install?%7B%22name%22%3A%22agentability%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//agentability.org/mcp%22%7D">add to VS Code</a>.</li>
 <li><b>Anything else:</b> <code>{"mcpServers": {"agentability": {"url": "https://agentability.org/mcp"}}}</code></li>
 </ul>
@@ -2072,6 +2072,8 @@ nothing you can't test with curl.</p>
       `- Support (audit requests, disputes): ${SITE}/support/`,
       `- Instant check of any site: POST ${SITE}/api/check with JSON {"domain":"example.com"} (rate limited)`,
       `- MCP server (tools: check_site, lookup_index, get_findings): ${SITE}/mcp`,
+      `- ChatGPT plugin: https://chatgpt.com/plugins/plugin_asdk_app_6b0b1dfc73e48191ba8bbe65836b719f`,
+      `- Claude connector: https://claude.ai/directory/connectors/agentability`,
       `- OpenAPI description: ${SITE}/openapi.json`,
       `- Agent skill (how an AI agent should use Agentability): https://github.com/khalidsaidi/agentability/blob/main/skills/agentability/SKILL.md`,
       "",

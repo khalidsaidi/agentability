@@ -18,6 +18,10 @@ Live: https://agentability.org · Field Test: https://agentability.org/fieldtest
 Index: https://agentability.org/ai-index/ · Methodology: https://agentability.org/methodology/ ·
 Data: https://agentability.org/data/summary.json
 
+Use it inside your AI assistant: [ChatGPT plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b0b1dfc73e48191ba8bbe65836b719f) ·
+[Claude connector](https://claude.ai/directory/connectors/agentability) · MCP server `https://agentability.org/mcp` ·
+`npx agentability <domain>`
+
 ## The Field Test rules
 
 - **Autonomous end to end**: the producer reads Google Trends and the day's news,

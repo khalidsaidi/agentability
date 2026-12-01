@@ -15,6 +15,6 @@ npx agentability example.com --json     # the full result
 
 The checks: llms.txt, the AI-crawler policy in robots.txt, whether the homepage is readable without a browser, structured data, a sitemap, whether pricing, support, docs and legal can be reached from the homepage, and the optional MCP, OpenAPI and UCP.
 
-It is the same check as [agentability.org](https://agentability.org/support/), which has scored the web's most-visited sites every week, and checked sites for AI agents since January 2026. It is also an MCP server, for AI assistants: `https://agentability.org/mcp`.
+It is the same check as [agentability.org](https://agentability.org/support/), which has scored the web's most-visited sites every week, and checked sites for AI agents since January 2026. It is also an MCP server, for AI assistants: `https://agentability.org/mcp`, listed as a [ChatGPT plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b0b1dfc73e48191ba8bbe65836b719f) and a [Claude connector](https://claude.ai/directory/connectors/agentability).
 
 There is no account and no key. Each client gets 10 checks an hour, and results are cached for 24 hours. Apache-2.0.
