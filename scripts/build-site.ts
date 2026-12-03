@@ -15,6 +15,7 @@ import { fixFor as sharedFixFor } from "./lib/fixes";
 const REPO_ROOT = path.resolve(__dirname, "..");
 // Pages load /check.js?v=<content hash>, so a changed script reaches visitors at once instead of
 // after the hour the CDN and browsers cache it for.
+const WEBMCP_JS_SRC = `/webmcp.js?v=${createHash("sha256").update(fs.readFileSync(path.join(REPO_ROOT, "scripts/site/webmcp.js"))).digest("hex").slice(0, 10)}`;
 const CHECK_JS_SRC = `/check.js?v=${createHash("sha256").update(fs.readFileSync(path.join(REPO_ROOT, "scripts/site/check.js"))).digest("hex").slice(0, 10)}`;
 const SUMMARY_PATH = path.join(REPO_ROOT, "data/index/summary.json");
 const COMMERCE_PATH = path.join(REPO_ROOT, "data/index/commerce.json");
@@ -613,6 +614,7 @@ ${opts.body}
   });
 })();
 </script>
+<script src="${WEBMCP_JS_SRC}" defer></script>
 </body>
 </html>`;
 }
@@ -2165,6 +2167,8 @@ ${episodes
   }
   if (fs.existsSync(path.join(REPO_ROOT, "assets/icon-48.png"))) await fsp.copyFile(path.join(REPO_ROOT, "assets/icon-48.png"), path.join(OUT, "favicon.ico"));
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/check.js"), path.join(OUT, "check.js"));
+  // WebMCP: the MCP tools registered in the page for in-browser agents.
+  await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/webmcp.js"), path.join(OUT, "webmcp.js"));
   // The agent-facing surface: an MCP server card and an OpenAPI description.
   // Agentability shipped both on 16 January 2026; the August rebuild dropped them.
   await fsp.mkdir(path.join(OUT, ".well-known/mcp"), { recursive: true });
@@ -2235,6 +2239,7 @@ ${episodes
   }
   // The instant check's script ships as a file; parse it the same way.
   new vm.Script(await fsp.readFile(path.join(OUT, "check.js"), "utf8"));
+  new vm.Script(await fsp.readFile(path.join(OUT, "webmcp.js"), "utf8"));
   checked += 1;
   console.log(`Inline scripts parsed: ${checked} OK`);
 
