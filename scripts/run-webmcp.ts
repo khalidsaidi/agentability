@@ -74,14 +74,15 @@ async function probe(ctx: BrowserContext, domain: string): Promise<WebMcpSite> {
       } catch {}
       return { api: !!mc, live, registered: (w.__webmcp || []) as typeof live };
     });
-    if (!found.api) throw new Error("WebMCP is not enabled in this browser");
+    // No modelContext on one page (an http redirect, an error page, a page that hides it) is that
+    // site's result, not a broken browser; the self-test below catches a browser without WebMCP.
+    if (!found.api) return { domain, outcome: "failed", status, tools: [], error: "no document.modelContext on this page" };
     const byName = new Map<string, WebMcpTool>();
     for (const t of [...found.registered, ...found.live]) byName.set(t.name, t); // live annotations win
     const tools = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
     return { domain, outcome: tools.length ? "tools" : "none", status, tools };
   } catch (e) {
     const msg = (e as Error).message.split("\n")[0];
-    if (/WebMCP is not enabled/.test(msg)) throw e;
     return { domain, outcome: "failed", status, tools: [], error: msg.replace(/https?:\/\/\S+/g, "URL").slice(0, 120) };
   } finally {
     await page.close().catch(() => {});
