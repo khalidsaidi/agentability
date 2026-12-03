@@ -43,6 +43,14 @@ function readVerdicts(): Record<string, string> {
   return base;
 }
 const RESULTS_DIR = path.join(REPO_ROOT, "data/index/results");
+const WEBMCP_PATH = path.join(REPO_ROOT, "data/index/webmcp.json");
+type WebMcpTool = { name: string; readOnly: boolean; consequential: boolean; untrusted: boolean };
+type WebMcpSite = { domain: string; outcome: "tools" | "none" | "walled" | "failed"; status: number | null; tools: WebMcpTool[] };
+type WebMcpScan = { generatedAt: string; chrome: string; method: string; sites: WebMcpSite[] };
+// The weekly browser scan (scripts/run-webmcp.ts). Reported, never scored.
+const WEBMCP: WebMcpScan | null = fs.existsSync(WEBMCP_PATH) ? JSON.parse(fs.readFileSync(WEBMCP_PATH, "utf8")) : null;
+const webMcpTools = (domain: string): WebMcpTool[] => WEBMCP?.sites.find((x) => x.domain === domain && x.outcome === "tools")?.tools ?? [];
+const WEBMCP_SITES = new Set((WEBMCP?.sites ?? []).filter((x) => x.outcome === "tools").map((x) => x.domain));
 const HISTORY_DIR = path.join(REPO_ROOT, "data/index/history");
 const EPISODES_DIR = path.join(REPO_ROOT, "data/fieldtest/episodes");
 const LOGOS_DIR = path.join(REPO_ROOT, "data/logos");
@@ -54,7 +62,7 @@ const SITE = "https://agentability.org";
 const ISSUE_NEW = "https://github.com/khalidsaidi/agentability/issues/new?template=audit-request.yml";
 const INDEXNOW_KEY = "4e1abda486c0a02493e7b6520d2ae99b";
 // Bump when evergreen copy (methodology, docs, support, privacy) changes; it feeds sitemap lastmod.
-const SITE_CONTENT_UPDATED = "2026-12-01";
+const SITE_CONTENT_UPDATED = "2026-12-03";
 // A daily feed that carries every episode ever grows without bound and readers
 // re-download it on every poll. Thirty is roughly a month of the show.
 const FEED_ITEMS = 30;
@@ -1004,7 +1012,7 @@ ${rows
   <td><a href="/ai-index/site/${esc(r.domain)}/">${esc(r.domain)}</a> ${postureChip(r)}</td>
   <td class="num"><span class="bar"><span style="width:${Math.max(2, r.score)}%;background:${scoreColor(r.score)}"></span></span>${r.score}</td>
   <td><span class="chip">${esc(r.grade)}</span></td>
-  <td class="hide-sm">${r.llmsTxt ? '<span class="chip">llms.txt</span>' : ""} ${r.mcp ? '<span class="chip">MCP</span>' : ""}</td>
+  <td class="hide-sm">${r.llmsTxt ? '<span class="chip">llms.txt</span>' : ""} ${r.mcp ? '<span class="chip">MCP</span>' : ""} ${WEBMCP_SITES.has(r.domain) ? '<a class="chip" href="/webmcp/" title="Registers WebMCP tools for in-browser AI agents">WebMCP</a>' : ""}</td>
 </tr>`
   )
   .join("\n")}
@@ -1199,7 +1207,7 @@ they actually are for an agent.</p>
 </div>
 <p class="orient rise d4">New here? <a href="/fieldtest/${latest.date}/">Watch an agent try and fail</a> ·
 <a href="/ai-index/">look up a site's score</a> · <a href="/guides/ai-readiness-audit-checklist/">fix your own site</a> ·
-<a href="/shops/">see if AI can shop these stores</a> · <a href="#check">check yours now, free</a> · <a href="/support/#use-in-your-ai">use it inside Claude or ChatGPT</a> · <a href="/docs/">take the raw data</a></p>
+<a href="/shops/">see if AI can shop these stores</a> · <a href="/webmcp/">see who uses WebMCP</a> · <a href="#check">check yours now, free</a> · <a href="/support/#use-in-your-ai">use it inside Claude or ChatGPT</a> · <a href="/docs/">take the raw data</a></p>
 <div class="ticker rise d4"><div class="ticker-track">${tickerSpans}${tickerSpans}</div></div>
 <h2>Where it got interesting</h2>
 ${segCards(latest)}`
@@ -1446,7 +1454,7 @@ ${summary.unreachable.length ? `<p style="margin-top:14px;color:#667085;font-siz
           title: `Is ${r.domain} ready for AI agents? ${r.score}/100`,
           description: `${isWalled(r) ? `${r.domain} blocks AI agents at the door: a plain fetch gets a wall, not the page. ` : ""}${r.domain} scores ${r.score}/100 (${r.grade}) for AI-agent readiness — ${
             r.checks.filter((c: any) => c.status === "pass").length
-          } of ${r.checks.length} checks passed${r.paradox ? ", and it publishes llms.txt while blocking AI crawlers" : ""}. Can an agent read it, and what would it take to fix? Free check-by-check report.`,
+          } of ${r.checks.length} checks passed${r.paradox ? ", and it publishes llms.txt while blocking AI crawlers" : ""}.${webMcpTools(r.domain).length ? ` It registers ${webMcpTools(r.domain).length} WebMCP tool${webMcpTools(r.domain).length === 1 ? "" : "s"} for AI agents in Chrome.` : ""} Can an agent read it, and what would it take to fix? Free check-by-check report.`,
           canonicalPath: `/ai-index/site/${r.domain}/`,
           body: `
 <p class="eyebrow"><a href="/ai-index/" style="text-decoration:none;color:inherit">← AI-Readiness Index</a></p>
@@ -1471,6 +1479,7 @@ ${robotsRow}
 <thead><tr><th>Check</th><th>Finding</th><th class="num">Points</th><th>Result</th></tr></thead>
 <tbody>${checksRows}</tbody>
 </table>
+${webMcpTools(r.domain).length ? `<p class="lede"><b>WebMCP:</b> in Chrome, ${esc(r.domain)}&rsquo;s homepage registers ${webMcpTools(r.domain).length} <a href="/webmcp/">WebMCP</a> tool${webMcpTools(r.domain).length === 1 ? "" : "s"} for in-browser AI agents: ${webMcpTools(r.domain).map((t) => `<code>${esc(t.name)}</code>`).join(", ")}. ${webMcpTools(r.domain).filter((t) => t.readOnly).length} marked read-only, ${webMcpTools(r.domain).filter((t) => t.consequential).length} marked to ask the user first. Reported, not scored.</p>` : ""}
 ${(appearances.get(r.domain) ?? []).length
     ? `<h2>What happened when an agent tried to use it</h2>
 <p class="lede">A real agent ran ${(appearances.get(r.domain) ?? []).length === 1 ? "an errand" : "errands"} against ${esc(r.domain)} in the
@@ -1650,13 +1659,112 @@ Not listed? <a href="${ISSUE_NEW}">Ask us to audit it</a> — free, and we audit
     }
   }
 
+  // ---------- WebMCP: which audited sites register tools for in-browser agents ----------
+  // Measured weekly in a real browser by scripts/run-webmcp.ts; reported, never scored.
+  if (summary && s && WEBMCP) {
+    const listed = new Set(summary.leaderboard.map((r) => r.domain));
+    const sites = WEBMCP.sites.filter((x) => listed.has(x.domain));
+    const loaded = sites.filter((x) => x.outcome === "tools" || x.outcome === "none");
+    const withTools = sites.filter((x) => x.outcome === "tools").sort((a, b) => b.tools.length - a.tools.length || a.domain.localeCompare(b.domain));
+    const walled = sites.filter((x) => x.outcome === "walled").length;
+    const failed = sites.filter((x) => x.outcome === "failed").length;
+    const allTools = withTools.flatMap((x) => x.tools);
+    const ro = allTools.filter((t) => t.readOnly).length;
+    const cq = allTools.filter((t) => t.consequential).length;
+    const pct = loaded.length ? ((100 * withTools.length) / loaded.length).toFixed(1) : "0";
+    const scanDate = WEBMCP.generatedAt.slice(0, 10);
+    const rankOf = new Map(summary.leaderboard.map((r) => [r.domain, r.rank]));
+    const toolList = (tools: WebMcpTool[]) =>
+      tools
+        .map((t) => `<code>${esc(t.name)}</code>${t.readOnly ? ' <span class="chip" title="readOnlyHint">read-only</span>' : ""}${t.consequential ? ' <span class="chip" title="consequentialHint">asks first</span>' : ""}`)
+        .join(", ");
+    const table = withTools.length
+      ? `<table>
+<thead><tr><th class="num">#</th><th>Site</th><th class="num">Tools</th><th class="num hide-sm">Read-only</th><th class="num hide-sm">Asks first</th><th>Tool names</th></tr></thead>
+<tbody>
+${withTools
+  .map(
+    (x) => `<tr>
+  <td class="num">${rankOf.get(x.domain) ?? ""}</td>
+  <td><a href="/ai-index/site/${esc(x.domain)}/">${esc(x.domain)}</a></td>
+  <td class="num">${x.tools.length}</td>
+  <td class="num hide-sm">${x.tools.filter((t) => t.readOnly).length}</td>
+  <td class="num hide-sm">${x.tools.filter((t) => t.consequential).length}</td>
+  <td style="font-size:.85rem">${toolList(x.tools)}</td>
+</tr>`
+  )
+  .join("\n")}
+</tbody></table>`
+      : `<p class="lede">No audited site registered a WebMCP tool on its homepage this week.</p>`;
+    await fsp.mkdir(path.join(OUT, "webmcp"), { recursive: true });
+    await fsp.writeFile(
+      path.join(OUT, "webmcp/index.html"),
+      shell({
+        title: `WebMCP in Chrome: ${withTools.length} of the ${s.audited} Top Sites Give AI Agents Tools`,
+        description: `Which of the web's ${s.audited} most-visited sites use WebMCP (web MCP) to give AI agents tools, measured in Chrome every week: ${withTools.length} sites, ${allTools.length} tools, and how few are labelled read-only or ask the user first. Updated ${scanDate}.`,
+        canonicalPath: "/webmcp/",
+        body: `
+<p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · WebMCP · scanned ${scanDate}</p>
+<h1>Which of the most-visited sites use WebMCP?</h1>
+<p class="lede"><a href="https://webmachinelearning.github.io/webmcp/" rel="nofollow noopener">WebMCP</a> lets a web page hand an AI agent
+tools to call, such as <code>search_products</code> or <code>proceed_to_checkout</code>, instead of making it click through the page.
+It works only for agents running inside the browser, and only after the page&rsquo;s JavaScript runs. Chrome is trialling it.
+Every week we open the homepage of each of the ${s.audited} sites in our <a href="/ai-index/">Index</a> in Chrome with WebMCP switched on,
+and record every tool it registers.</p>
+
+<div class="meter2">
+  <div><b>${withTools.length}</b><span>sites register tools</span></div>
+  <div><b>${pct}%</b><span>of the ${loaded.length} homepages that loaded</span></div>
+  <div><b>${allTools.length}</b><span>tools in total</span></div>
+  <div><b>${ro}</b><span>labelled read-only</span></div>
+  <div><b>${cq}</b><span>labelled to ask the user first</span></div>
+</div>
+
+<p class="lede" style="margin-top:26px"><b>The labels are the story.</b> WebMCP lets a site mark each tool: <code>readOnlyHint</code> when it only
+reads, <code>consequentialHint</code> when it changes something, so the browser can ask the user before an agent runs it. ${ro} of the
+${allTools.length} tools here are marked read-only and ${cq} ${cq === 1 ? "is" : "are"} marked to ask first. Everything else, including tools named
+for carts, checkouts and sign-ups, carries no hint either way, so an agent can&rsquo;t tell from the label whether calling it changes anything.</p>
+
+${table}
+
+<h2>How we measured it</h2>
+<p class="lede">Google Chrome ${esc(WEBMCP.chrome)} with the WebMCP feature on, one visit to each homepage. We read the tools from
+<code>document.modelContext.getTools()</code> 6 seconds after the page loads, and also record any <code>registerTool()</code> call made before
+then. Tools a site registers only on other pages or after a click aren&rsquo;t counted, so these numbers are a floor. ${walled} homepages
+answered our browser with a bot wall and ${failed} didn&rsquo;t load in time; they are left out of the percentage. WebMCP is reported here,
+not scored: the Index score comes from checks any agent can make without a browser. The raw scan is
+<a href="/data/webmcp.json">open data</a>.</p>
+
+<h2>Add WebMCP to your own site</h2>
+<p class="lede">Register tools from a script on your pages with <code>document.modelContext.registerTool()</code>, mark each one honestly with
+<code>readOnlyHint</code> or <code>consequentialHint</code>, and join <a href="https://developer.chrome.com/docs/ai/webmcp" rel="nofollow noopener">Chrome&rsquo;s origin trial</a>
+so it works for visitors without a flag. Agentability does this itself: every page registers <code>check_site</code>, <code>lookup_index</code>
+and <code>get_findings</code>, all read-only &mdash; <a href="https://github.com/khalidsaidi/agentability/blob/main/scripts/site/webmcp.js">the whole script</a>.
+To check your site the way agents without a browser see it, <a href="/#check">run the free check</a>.</p>`,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: "WebMCP adoption among the most-visited websites",
+          description: `Weekly browser scan of which of the ${s.audited} most-visited sites register WebMCP tools, with each tool's readOnlyHint and consequentialHint.`,
+          url: `${SITE}/webmcp/`,
+          dateModified: WEBMCP.generatedAt,
+          distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/data/webmcp.json` },
+          creator: { "@type": "Organization", name: "Agentability", url: SITE },
+        },
+      }),
+      "utf8"
+    );
+    console.log(`WebMCP page: ${withTools.length} of ${loaded.length} loaded sites register ${allTools.length} tools`);
+  }
+
   // ---------- Methodology ----------
   const methodologyBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Methodology</p>
 <h1>How scoring works</h1>
 <p class="lede">Nine checks — six scored out of 100, three bonuses — all against public surfaces, all reproducible
 with plain HTTP requests. No invented standards: every check is traceable to a convention that real AI systems use in
-2026.</p>
+2026. One signal is reported but not scored: <a href="/webmcp/">WebMCP</a>, which needs a real browser to see and is measured
+in Chrome once a week.</p>
 
 <h2>Which sites are audited, and why those</h2>
 <p class="lede">The panel is derived, not hand-picked. Every rebuild takes the current
@@ -2071,6 +2179,7 @@ nothing you can't test with curl.</p>
       `- Raw data (JSON): ${SITE}/data/summary.json`,
       `- Data docs (endpoints and attribution): ${SITE}/docs/`,
       `- AI shopping agents: which online shops they can read (agentic commerce, UCP): ${SITE}/shops/`,
+      `- WebMCP adoption: which of the most-visited sites register WebMCP tools, measured weekly in Chrome: ${SITE}/webmcp/`,
       `- Support (audit requests, disputes): ${SITE}/support/`,
       `- Instant check of any site: POST ${SITE}/api/check with JSON {"domain":"example.com"} (rate limited)`,
       `- MCP server (tools: check_site, lookup_index, get_findings): ${SITE}/mcp`,
@@ -2116,6 +2225,7 @@ nothing you can't test with curl.</p>
     ["/privacy/", SITE_CONTENT_UPDATED],
     ["/terms/", SITE_CONTENT_UPDATED],
     ...(fs.existsSync(path.join(OUT, "shops/index.html")) ? [["/shops/", indexDate] as [string, string]] : []),
+    ...(WEBMCP && fs.existsSync(path.join(OUT, "webmcp/index.html")) ? [["/webmcp/", WEBMCP.generatedAt.slice(0, 10)] as [string, string]] : []),
     ...domains.map((d): [string, string] => [`/ai-index/site/${d}/`, indexDate]),
   ];
   await fsp.writeFile(
@@ -2197,7 +2307,7 @@ ${episodes
   if (summary) await fsp.writeFile(path.join(OUT, "data/summary.json"), JSON.stringify(summary, null, 1), "utf8");
   // How the panel was chosen, and every adult/piracy call made — published so the
   // selection is auditable rather than taken on trust.
-  for (const f of ["classification.json", "panel-source.json", "validation.json", "classification-overrides.json"]) {
+  for (const f of ["classification.json", "panel-source.json", "validation.json", "classification-overrides.json", "webmcp.json"]) {
     const src = path.join(REPO_ROOT, "data/index", f);
     if (fs.existsSync(src)) await fsp.copyFile(src, path.join(OUT, "data", f));
   }

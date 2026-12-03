@@ -1,0 +1,55 @@
+name: webmcp
+
+# Weekly WebMCP scan of the Index, in a real browser: which audited sites register
+# WebMCP tools on their homepage. Runs the day after the Monday Index so it scans
+# the fresh list, then asks deploy.yml to rebuild the site (a push made with
+# GITHUB_TOKEN doesn't start other workflows on its own).
+on:
+  schedule:
+    - cron: "41 7 * * 2" # weekly, Tuesday 07:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: webmcp
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Show the browser
+        run: google-chrome --version
+
+      - name: Scan the Index for WebMCP tools
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          WEBMCP_CONCURRENCY: "4"
+        run: npm run webmcp
+
+      - name: Commit the scan
+        run: |
+          git config user.name "ai-index-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/index/webmcp.json
+          git diff --cached --quiet || git commit -m "data: weekly WebMCP scan"
+          git pull --rebase origin main
+          git push
+
+      - name: Rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
