@@ -125,11 +125,13 @@ async function keepPage(url) {
 }
 
 self.addEventListener('message', (event) => {
-  if (event.data?.type !== 'keep-page' || typeof event.data.url !== 'string' || !event.source?.url) return;
+  if (event.data?.type !== 'keep-page' || typeof event.data.url !== 'string' || event.source?.type !== 'window') return;
   let url;
   try {
     url = pageURL(event.data.url);
-    if (!url || url.pathname === OFFLINE || url.href !== pageURL(event.source.url)?.href) return;
+    // Client.url is the URL at document creation. History API changes update
+    // the page's location without changing that value in the service worker.
+    if (!url || url.pathname === OFFLINE || !pageURL(event.source.url)) return;
   } catch { return; }
   event.waitUntil(keepPage(url));
 });
