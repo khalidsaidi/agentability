@@ -8,5 +8,13 @@
   html, body { margin: 0; width: 100vw; height: 100vh; background: transparent; overflow: hidden; }
   .tile { position: absolute; inset: 0; background: #ffd23f; border-radius: 22%; display: flex; align-items: center; justify-content: center; }
   .a { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; color: #111; font-size: 78vh; line-height: 1; transform: translateY(-6%); letter-spacing: -0.04em; }
+  .maskable .tile { border-radius: 0; }
+  .maskable .a, .monochrome .a { font-size: 72vh; }
+  .monochrome .tile { border-radius: 0; background: transparent; }
+  .monochrome .a { color: white; }
 </style></head>
-<body><div class="tile"><span class="a">a</span></div></body></html>
+<body><div class="tile"><span class="a">a</span></div>
+<script>
+  const purpose = new URLSearchParams(location.search).get('purpose');
+  if (purpose === 'maskable' || purpose === 'monochrome') document.body.classList.add(purpose);
+</script></body></html>

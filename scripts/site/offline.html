@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1014" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>Offline · Agentability</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f8f7f2; --text: #16171d; --muted: #51535f; --line: #d3d1c6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1014; --text: #f2f1ea; --muted: #a7aabd; --line: #353746; } }
+  body { background: var(--bg); color: var(--text); font: 1rem/1.55 system-ui, sans-serif; }
+  main { width: min(34rem, 100% - 2rem); margin: 12vh auto 3rem; }
+  .brand { display: flex; align-items: center; gap: .65rem; font-weight: 800; }
+  .mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .45rem; background: #ffd23f; color: #111; font-size: 1.5rem; }
+  h1 { margin: .6rem 0; font-size: clamp(1.9rem, 6vw, 2.7rem); }
+  h2 { font-size: 1.15rem; }
+  p, small { color: var(--muted); }
+  button { padding: .6rem .9rem; border: 0; border-radius: .35rem; background: #ffd23f; color: #111; font: inherit; font-weight: 700; cursor: pointer; }
+  section { margin-top: 2rem; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { border-top: 1px solid var(--line); }
+  a { display: block; padding: .65rem 0; overflow-wrap: anywhere; color: inherit; }
+  small { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><span class="mark" aria-hidden="true">a</span> Agentability</div>
+  <h1>This page is unavailable offline</h1>
+  <p>You can still read pages you opened recently.</p>
+  <button type="button" id="retry">Try again</button>
+  <section aria-labelledby="recent-heading">
+    <h2 id="recent-heading">Opened recently</h2>
+    <p id="empty">No pages saved yet.</p>
+    <ul id="recent"></ul>
+  </section>
+</main>
+<script>
+  document.getElementById('retry').addEventListener('click', () => {
+    if (location.pathname === '/offline.html') location.replace('/?source=app');
+    else location.reload();
+  });
+
+  const sections = {
+    'ai-index': 'AI-Readiness Index', fieldtest: 'The Agent Field Test', guides: 'Guides',
+    support: 'Instant check', shops: 'Shops', webmcp: 'WebMCP', methodology: 'Methodology',
+    docs: 'Data docs', privacy: 'Privacy', settings: 'Settings', terms: 'Terms',
+  };
+
+  async function showRecentPages() {
+    const name = (await caches.keys()).find((key) => key.startsWith('agentability-pages-'));
+    if (!name) return;
+    const cache = await caches.open(name);
+    const entries = await Promise.all((await cache.keys()).map(async (request) => {
+      const response = await cache.match(request);
+      const url = new URL(request.url);
+      const title = (await response.text()).match(/<title>([^<]*)<\/title>/i)?.[1];
+      if (!title || url.origin !== location.origin) return null;
+      const text = document.createElement('textarea');
+      text.innerHTML = title;
+      return { url, title: text.value, time: Number(response.headers.get('X-Agentability-Saved-At')) };
+    }));
+    const list = document.getElementById('recent');
+    for (const entry of entries.filter(Boolean).sort((a, b) => b.time - a.time)) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const section = document.createElement('small');
+      link.href = entry.url.href;
+      link.textContent = entry.title;
+      section.textContent = sections[entry.url.pathname.split('/')[1]] || 'Agentability';
+      link.append(section);
+      item.append(link);
+      list.append(item);
+    }
+    document.getElementById('empty').hidden = list.childElementCount > 0;
+  }
+  showRecentPages().catch(() => {});
+</script>
+</body>
+</html>

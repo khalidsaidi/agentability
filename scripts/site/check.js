@@ -45,6 +45,14 @@
     return a;
   }
 
+  function indexFallback(out, domain) {
+    var search = el('a', null, 'Look up this site in the latest published Index');
+    search.href = '/ai-index/?q=' + encodeURIComponent(domain);
+    var line = el('p', 'chk-foot');
+    line.appendChild(search);
+    out.appendChild(line);
+  }
+
   function render(out, data) {
     out.textContent = '';
     var head = el('div', 'chk-head');
@@ -121,6 +129,7 @@
           out.textContent = '';
           var p = el('p', 'chk-err', r.body.message || ('The check failed (' + r.status + '). Try again in a minute.'));
           out.appendChild(p);
+          indexFallback(out, r.body.domain || domain);
           if (r.body.error === 'unreachable' || r.body.error === 'timeout') {
             var q = el('p', 'chk-foot');
             q.appendChild(askLink(r.body.domain || domain));
@@ -129,7 +138,6 @@
         }
         if (window.gtag) {
           gtag('event', 'site_check', {
-            site_domain: (r.body && r.body.domain) || domain,
             result: r.ok ? 'scored' : (r.body && r.body.error) || String(r.status),
             score: r.body && r.body.score,
             cached: !!(r.body && r.body.cached),
@@ -141,6 +149,7 @@
       .catch(function () {
         out.textContent = '';
         out.appendChild(el('p', 'chk-err', 'Could not reach the checker. Check your connection and try again.'));
+        indexFallback(out, domain);
       })
       .then(function () {
         if (button) button.disabled = false;

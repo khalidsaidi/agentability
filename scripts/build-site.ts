@@ -17,6 +17,7 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 // after the hour the CDN and browsers cache it for.
 const WEBMCP_JS_SRC = `/webmcp.js?v=${createHash("sha256").update(fs.readFileSync(path.join(REPO_ROOT, "scripts/site/webmcp.js"))).digest("hex").slice(0, 10)}`;
 const CHECK_JS_SRC = `/check.js?v=${createHash("sha256").update(fs.readFileSync(path.join(REPO_ROOT, "scripts/site/check.js"))).digest("hex").slice(0, 10)}`;
+const APP_JS_SRC = `/app.js?v=${createHash("sha256").update(fs.readFileSync(path.join(REPO_ROOT, "scripts/site/app.js"))).digest("hex").slice(0, 10)}`;
 const SUMMARY_PATH = path.join(REPO_ROOT, "data/index/summary.json");
 const COMMERCE_PATH = path.join(REPO_ROOT, "data/index/commerce.json");
 // Hand review of those verdicts, kept separate so commerce.json stays exactly
@@ -62,7 +63,7 @@ const SITE = "https://agentability.org";
 const ISSUE_NEW = "https://github.com/khalidsaidi/agentability/issues/new?template=audit-request.yml";
 const INDEXNOW_KEY = "4e1abda486c0a02493e7b6520d2ae99b";
 // Bump when evergreen copy (methodology, docs, support, privacy) changes; it feeds sitemap lastmod.
-const SITE_CONTENT_UPDATED = "2026-12-03";
+const SITE_CONTENT_UPDATED = "2026-12-04";
 // A daily feed that carries every episode ever grows without bound and readers
 // re-download it on every poll. Thirty is roughly a month of the show.
 const FEED_ITEMS = 30;
@@ -78,6 +79,12 @@ function scoreColor(score: number): string {
   if (score >= 70) return "#46e094";
   if (score >= 55) return "#ffd028";
   return "#ff6058";
+}
+
+function notificationControls(topics: Array<"fieldtest" | "index">): string {
+  const labels = { fieldtest: "Field Test alerts", index: "Index alerts" };
+  return `<div class="app-settings">${topics.map((topic) => `<button type="button" data-push-topic="${topic}" data-push-label="${labels[topic]}" aria-pressed="false" disabled>${labels[topic]} off</button>`).join(" ")}
+<span data-push-status role="status"></span></div>`;
 }
 
 // What this site has to do about each check it did not pass. The advice lives in
@@ -128,6 +135,7 @@ ${opts.noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}<link r
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:title" content="${esc(opts.title)}">
 <meta property="og:description" content="${esc(opts.description)}">
 <meta property="og:url" content="${SITE}${opts.canonicalPath}">
@@ -139,13 +147,11 @@ ${opts.noindex ? '<meta name="robots" content="noindex, follow">\n' : ""}<link r
 <meta property="og:image:alt" content="Agentability — we send an AI agent to run your errands on the real web, then publish everything">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${SITE}/og.png">
-<meta name="theme-color" content="#0f1014">
+<meta name="theme-color" content="#191a20" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1014" media="(prefers-color-scheme: dark)">
+<script src="${APP_JS_SRC}" defer></script>
 ${opts.jsonLd ? `<script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>` : ""}
 <script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-gtag('js', new Date());
 // content_group is a native GA4 reporting dimension — it groups every page by kind
 // without needing a custom dimension, so reports split home/episode/guide/report.
 var p = location.pathname;
@@ -157,9 +163,20 @@ var ag = p === '/' ? 'home'
   : p.indexOf('/ai-index') === 0 ? 'index'
   : 'other';
 window.__agPageType = ag;
-gtag('config', 'G-55RKNLGPNT', { content_group: ag, page_type: ag });
+try {
+  if (localStorage.getItem('agentability-analytics') === 'on') {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('js', new Date());
+    gtag('config', 'G-55RKNLGPNT', { content_group: ag, page_type: ag, page_location: location.origin + location.pathname, allow_google_signals: false, allow_ad_personalization_signals: false });
+    var analytics = document.createElement('script');
+    analytics.async = true;
+    analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-55RKNLGPNT';
+    document.head.append(analytics);
+  }
+} catch (e) {}
 </script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-55RKNLGPNT"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -351,6 +368,10 @@ gtag('config', 'G-55RKNLGPNT', { content_group: ag, page_type: ag });
   .cta { margin-top: 30px; padding: 18px 20px; border: 1px dashed #3a3d4d; border-radius: 16px; font-size: .93rem; color: var(--dim); }
   .cta b { color: var(--ink); }
   .foot { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: .8rem; color: #6d7080; }
+  .app-settings { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; color: var(--dim); }
+  .app-settings button { padding: .45rem .7rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+  .app-settings button[aria-pressed="true"] { border-color: var(--win); }
+  .app-settings button:disabled { cursor: default; opacity: .7; }
   .scorebig { font-family: var(--display); font-size: 3.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.03em; }
   /* the show: segments */
   .task { position: relative; border: 1px solid var(--line); border-left: 5px solid #3a3d4d; background: var(--panel); border-radius: 4px 20px 20px 4px; padding: 20px 24px 22px; margin: 16px 0; transition: border-color .18s; }
@@ -488,7 +509,7 @@ gtag('config', 'G-55RKNLGPNT', { content_group: ag, page_type: ag });
 ${opts.body}
 <footer class="foot">Agentability is an open-source observatory of the agentic web. Every check is reproducible —
 <a href="https://github.com/khalidsaidi/agentability">source &amp; data on GitHub</a>. A new episode every day; every site re-scored every Monday. Open data, free.
-<br /><a href="/guides/">Guides</a> · <a href="/docs/">Data docs</a> · <a href="/support/">Get audited</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/feed.xml">RSS</a>
+<br /><a href="/guides/">Guides</a> · <a href="/docs/">Data docs</a> · <a href="/support/">Get audited</a> · <a href="/settings/">Settings</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/feed.xml">RSS</a>
 <br />Sister project: <a href="https://rootfetch.com/">RootFetch, domain extension statistics</a></footer>
 </div>
 <script>
@@ -1294,6 +1315,7 @@ with verbatim transcripts, reproducible checks, and open data. History accrues w
 <p class="lede">The AI-Readiness Index: the ${s.audited} most-visited sites on the web — plus any site someone asked us to score —
 each measured on how usable it actually is for an AI agent. ${s.pctWalled}% block an AI agent at the door and ${s.pctClosed}% say no in robots.txt. Average ${s.averageScore}/100. Checks: llms.txt, AI-crawler policy,
 content parseability, structured data, sitemap, task reachability, plus MCP/OpenAPI bonuses — <a href="/methodology/">methodology</a>.</p>
+${notificationControls(["index"])}
 <div class="lookup">
   <input id="sitefind" type="search" placeholder="Type a domain — cursor.com, bbc.co.uk, shopify.com…" autocomplete="off" spellcheck="false" aria-label="Find a site in the index">
   <span id="findcount" aria-live="polite"></span>
@@ -1360,6 +1382,8 @@ ${leaderboardTable(summary.leaderboard)}
     }
     return { q: q, n: n };
   }
+  box.value = new URLSearchParams(location.search).get('q') || '';
+  if (box.value) run();
   box.addEventListener('input', run);
   // One event per settled search, not per keystroke.
   var timer;
@@ -1368,7 +1392,7 @@ ${leaderboardTable(summary.leaderboard)}
     timer = setTimeout(function () {
       var r = run();
       if (r.q.length > 1 && window.gtag) {
-        gtag('event', 'site_lookup', { search_term: r.q, results: r.n, page_type: 'index' });
+        gtag('event', 'site_lookup', { results: r.n, page_type: 'index' });
       }
     }, 900);
   });
@@ -1900,6 +1924,7 @@ transcript? Open an issue — everything is versioned in public.</p>`;
 <p class="lede">The web's newest users are AI agents — so every day we make one run real errands: find the true
 price, cancel the thing, reach a human, pick a product. Read-only access, hard step limits, transcripts published
 verbatim. The producer inventing the tasks is an AI too: no human touches an episode from cron to publish.</p>
+${notificationControls(["fieldtest"])}
 ${episodes.length ? archiveRows : `<p class="lede">First episode is in production — the daily run publishes it here automatically.</p>`}
 <div class="cta"><b>Want your site in an episode?</b> Everyday tasks on real brands are invented daily by the producer
 from <a href="/ai-index/">the audited panel</a>. <a href="https://github.com/khalidsaidi/agentability/issues/new?title=Audit%20request:%20yourdomain.com&labels=audit-request">Get on the panel</a>.</div>
@@ -2026,26 +2051,31 @@ issue with the domain and the check ID; the rubric is versioned in public and we
 is the front door; there is no ticket system because there is no company, just an open observatory.</p>`;
   const privacyBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Privacy</p>
-<h1>Privacy</h1>
-<p class="lede">No accounts, no ads, nothing sold. Pages are static files served from a CDN. We use Google
-Analytics only to count visits in aggregate (a first-party analytics cookie; all ad features disabled) — it tells us
-roughly how many people read which pages, and nothing about who they are. To opt out, block the
-<code>googletagmanager.com</code> script; the site works identically without it.</p>
-<p class="lede">The audit data we publish is gathered exclusively from public surfaces — homepages, robots.txt,
-llms.txt, sitemaps, and well-known endpoints — the same requests any AI crawler makes. We fetch each site a handful
-of times per week with the user agent <code>AgentabilityBot/2.0</code>, honor what robots.txt tells us in scoring,
-and publish only what those public files say. To remove a domain from the Index, open a
-<a href="https://github.com/khalidsaidi/agentability/issues">GitHub issue</a>.</p>
-<p class="lede"><b>The instant check.</b> This covers checks run from this website, the API, the command-line tool and the MCP
-server. When you check a site, we keep the site&rsquo;s name and its result for up to two
-days so a repeat check is instant, and we count requests per visitor to stop abuse. That count is keyed to a scrambled
-form of your IP address that changes every day; we never store the address itself. When an AI assistant such as
-ChatGPT or Claude uses the MCP server, it sends us only the name of the site to check; we never see your conversation
-or who you are. Checked sites are not added to the Index or published. Questions about privacy: open a <a href="https://github.com/khalidsaidi/agentability/issues">GitHub issue</a>.</p>`;
+<h1>Privacy policy</h1>
+<p class="meta">Last updated December 4, 2026</p>
+<p class="lede">Khalid Saidi operates Agentability, an open-source project available on the web and on Android. For privacy questions or deletion requests, email <a href="mailto:khalidsaidi66@gmail.com">khalidsaidi66@gmail.com</a>. You can also open a <a href="https://github.com/khalidsaidi/agentability/issues">GitHub issue</a> for public project questions.</p>
+<h2>Browsing and checks</h2>
+<p class="lede">Agentability has no sign-in, accounts or ads. Google Firebase Hosting serves public pages over HTTPS and receives technical request information such as your network address. Google Fonts receives technical request information when it supplies the site&rsquo;s fonts. Your device can keep up to 40 pages you opened for offline reading. You can remove them by clearing this site&rsquo;s data in the browser.</p>
+<p class="lede">If you request an instant check from the site, API, CLI or MCP server, our Google Cloud Functions fetch public pages for the domain you entered. Cloud Firestore keeps the domain and its result so later requests can reuse it, and stores request counts keyed to a daily hash of your network address to limit abuse. Those records expire after two days and Firestore then deletes them. Instant checks do not add domains to the public Index. To request an Index correction or removal, <a href="https://github.com/khalidsaidi/agentability/issues">open an issue</a>.</p>
+<h2>Analytics</h2>
+<p class="lede">Analytics is off unless you choose to enable it in <a href="/settings/">Settings</a>. If enabled, Google Analytics uses first-party cookies and receives device or browser information, approximate location, page views and interactions, such as opening a transcript or using the Index search. Agentability uses this to understand how people use the service. Advertising personalisation is disabled. You can turn analytics off in Settings, which stops future reports and removes its cookies from this browser. Google Analytics retains event data for 14 months and resets the 14-month user data retention period after new activity. Aggregated reports follow Google&rsquo;s separate retention rules.</p>
+<h2>Notifications</h2>
+<p class="lede">When you enable a notification topic, Cloud Firestore keeps the browser push endpoint, encryption keys for delivering messages, a hashed subscription-management token, and your chosen topics. Your browser&rsquo;s push service, such as Google Firebase Cloud Messaging, transfers updates to your device. Notifications continue until you turn the topics off or your endpoint expires. Turning all topics off in <a href="/settings/">Settings</a> removes the subscription from our database. We also remove endpoints confirmed expired by the push service.</p>
+<h2>Children</h2>
+<p class="lede">This site and app are intended for a general audience interested in web technology and are not directed to children under 13. If you believe a child has provided information, contact the project to request removal.</p>`;
+  const settingsBody = `
+<h1>Settings</h1>
+<h2>Notifications</h2>
+<p class="lede">Choose which updates you want to receive on this device.</p>
+${notificationControls(["fieldtest", "index"])}
+<h2>Analytics</h2>
+<p class="lede">Share usage statistics to help improve Agentability.</p>
+<div class="app-settings"><button type="button" data-analytics aria-pressed="false" disabled>Analytics off</button></div>
+<p class="lede"><a href="/privacy/">Privacy policy</a></p>`;
   const termsBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Terms</p>
 <h1>Terms of use</h1>
-<p class="lede">Agentability is a free, open-source project. These terms cover the website, the instant check, the API
+<p class="lede">Agentability is a free, open-source project for ages 13 and older. These terms cover the website, Android app, the instant check, the API
 (<code>/api/check</code>), the command-line tool (<code>npx agentability</code>) and the MCP server (<code>/mcp</code>).</p>
 <p class="lede"><b>What you get.</b> Automated checks of public websites, the weekly AI-Readiness Index, and the daily Field
 Test. Everything is provided as is, without warranty of any kind. Scores come from automated checks, can be wrong, and are
@@ -2073,7 +2103,8 @@ always on this page.</p>`;
       body: supportBody,
     },
     { dir: "terms", title: "Terms of use — Agentability", description: "Terms for Agentability's website, instant check, API, command-line tool and MCP server: free, as is, fair use, open data.", body: termsBody },
-    { dir: "privacy", title: "Privacy — Agentability", description: "No accounts, no ads, nothing sold. Google Analytics counts visits in aggregate. Audits use only public surfaces.", body: privacyBody },
+    { dir: "privacy", title: "Privacy — Agentability", description: "How Agentability handles site checks, optional analytics and notifications.", body: privacyBody },
+    { dir: "settings", title: "Settings — Agentability", description: "Manage Agentability notifications and analytics on this device.", body: settingsBody },
   ];
   for (const p of smallPages) {
     await fsp.mkdir(path.join(OUT, p.dir), { recursive: true });
@@ -2223,6 +2254,7 @@ nothing you can't test with curl.</p>
     ["/docs/", SITE_CONTENT_UPDATED],
     ["/support/", SITE_CONTENT_UPDATED],
     ["/privacy/", SITE_CONTENT_UPDATED],
+    ["/settings/", SITE_CONTENT_UPDATED],
     ["/terms/", SITE_CONTENT_UPDATED],
     ...(fs.existsSync(path.join(OUT, "shops/index.html")) ? [["/shops/", indexDate] as [string, string]] : []),
     ...(WEBMCP && fs.existsSync(path.join(OUT, "webmcp/index.html")) ? [["/webmcp/", WEBMCP.generatedAt.slice(0, 10)] as [string, string]] : []),
@@ -2276,12 +2308,26 @@ ${episodes
     if (fs.existsSync(src)) await fsp.copyFile(src, path.join(OUT, `icon-${size}.png`));
   }
   if (fs.existsSync(path.join(REPO_ROOT, "assets/icon-48.png"))) await fsp.copyFile(path.join(REPO_ROOT, "assets/icon-48.png"), path.join(OUT, "favicon.ico"));
+  for (const file of ["icon-maskable-192.png", "icon-maskable-512.png", "icon-monochrome-192.png"]) {
+    await fsp.copyFile(path.join(REPO_ROOT, "assets", file), path.join(OUT, file));
+  }
+  for (const file of ["manifest.webmanifest", "app.js", "sw.js"]) {
+    await fsp.copyFile(path.join(REPO_ROOT, "scripts/site", file), path.join(OUT, file));
+  }
+  await fsp.mkdir(path.join(OUT, "_app"), { recursive: true });
+  await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/offline.html"), path.join(OUT, "_app/offline.html"));
+  const pushFeed = {
+    fieldtest: latest && { id: latest.date, url: `/fieldtest/${latest.date}/` },
+    index: summary && { id: summary.generatedAt, url: "/ai-index/" },
+  };
+  await fsp.writeFile(path.join(OUT, "_app/push-feed.json"), JSON.stringify(pushFeed));
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/check.js"), path.join(OUT, "check.js"));
   // WebMCP: the MCP tools registered in the page for in-browser agents.
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/webmcp.js"), path.join(OUT, "webmcp.js"));
   // The agent-facing surface: an MCP server card and an OpenAPI description.
   // Agentability shipped both on 16 January 2026; the August rebuild dropped them.
   await fsp.mkdir(path.join(OUT, ".well-known/mcp"), { recursive: true });
+  await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/assetlinks.json"), path.join(OUT, ".well-known/assetlinks.json"));
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/mcp-server-card.json"), path.join(OUT, ".well-known/mcp/server-card.json"));
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/openapi.json"), path.join(OUT, "openapi.json"));
   // Proves to the official MCP Registry that whoever publishes org.agentability/* controls this domain.
@@ -2350,6 +2396,8 @@ ${episodes
   // The instant check's script ships as a file; parse it the same way.
   new vm.Script(await fsp.readFile(path.join(OUT, "check.js"), "utf8"));
   new vm.Script(await fsp.readFile(path.join(OUT, "webmcp.js"), "utf8"));
+  new vm.Script(await fsp.readFile(path.join(OUT, "app.js"), "utf8"));
+  new vm.Script(await fsp.readFile(path.join(OUT, "sw.js"), "utf8"));
   checked += 1;
   console.log(`Inline scripts parsed: ${checked} OK`);
 
