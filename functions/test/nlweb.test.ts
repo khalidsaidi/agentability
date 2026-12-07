@@ -1,7 +1,7 @@
 // Run: npx tsx test/nlweb.test.ts  (from functions/). Exits non-zero on any miss.
 // NLWeb detection: only MCP tools/list is ever sent, and only JSON-RPC that names NLWeb's tools counts.
 
-import { configureFetch, detectNlweb, nlwebSchemamaps, parseMcpToolNames } from "../../scripts/lib/evaluate-site";
+import { configureFetch, detectNlweb, isSchemaMap, nlwebSchemamaps, parseMcpToolNames, verifiedSchemamaps } from "../../scripts/lib/evaluate-site";
 
 let failed = 0;
 const ok = (name: string, pass: boolean, extra = "") => {
@@ -37,6 +37,16 @@ async function main() {
   ok("reads schemamap lines, any case", JSON.stringify(nlwebSchemamaps("User-agent: *\nSitemap: https://e.com/s.xml\nschemamap: https://e.com/schemamap.xml\nSchemaMap: https://e.com/b.xml")) === '["https://e.com/schemamap.xml","https://e.com/b.xml"]');
   ok("ignores a relative URL", nlwebSchemamaps("schemamap: /schemamap.xml").length === 0);
   ok("none in an ordinary robots.txt", nlwebSchemamaps("User-agent: *\nDisallow: /x\nSitemap: https://e.com/s.xml").length === 0);
+
+  console.log("Schema Map verification (SCHEMA_SPEC.md 4.2)");
+  const schemaMapXml = '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:sf="http://schema.org/schemas/schemafeed/0.1"><url><loc>https://e.com/feed.jsonl</loc></url></urlset>';
+  const sitemapIndexXml = '<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://e.com/a.xml</loc></sitemap></sitemapindex>';
+  ok("a real Schema Map", isSchemaMap(schemaMapXml));
+  ok("an ordinary sitemap index is not one", !isSchemaMap(sitemapIndexXml));
+  serve({ "/schemamap.xml": { status: 200, body: schemaMapXml, type: "application/xml" }, "/sitemap.xml": { status: 200, body: sitemapIndexXml, type: "application/xml" } });
+  ok("a schemamap line pointing at a Schema Map counts", (await verifiedSchemamaps(["https://e.com/schemamap.xml"])).length === 1);
+  ok("a schemamap line pointing at a sitemap does not", (await verifiedSchemamaps(["https://e.com/sitemap.xml"])).length === 0);
+  ok("verification costs one request", sent.length === 2 /* one per call above */);
 
   console.log("detectNlweb");
   serve({ "/_api/nlweb/mcp": json(tools("ask")) });

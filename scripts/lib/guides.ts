@@ -33,7 +33,7 @@ export const GUIDES: Guide[] = [
     // "ai readiness check"), and none of its top queries say "ai seo".
     title: "AI Readiness Checklist: 9 Checks AI Agents Run on Your Site",
     description:
-      "An AI readiness audit checklist you can run yourself in an hour: the nine checks that decide whether AI agents can read, understand and act on your site — llms.txt, crawler policy, readable HTML, structured data, sitemap, reachable pricing and support, MCP, OpenAPI and UCP — each with a 60-second curl test and the exact fix.",
+      "Free AI readiness checklist: the 9 checks AI agents run on your website, from llms.txt and robots.txt to MCP, each with a quick test and the exact fix.",
     updated: "2026-12-07",
     body: (ctx) => `
 <p class="lede">AI agents are the web's newest audience, and most sites fail them in the same handful of ways. This is the
@@ -126,7 +126,7 @@ fix for each failure. Not on the panel? <a href="https://github.com/khalidsaidi/
     slug: "llms-txt-openapi-for-ai-agents",
     title: "llms.txt and OpenAPI: the AI Visibility Setup Guide",
     description:
-      "How to write an llms.txt that AI agents can actually use, publish OpenAPI and MCP so they can act, and serve the file correctly from FastAPI, Django, Express, Hono, Next.js, Laravel, Rails, Go, ASP.NET and more.",
+      "How to write an llms.txt AI agents can use, publish OpenAPI and MCP, and serve it from FastAPI, Django, Express, Next.js, Rails and more.",
     updated: "2026-09-14",
     body: (ctx) => `
 <p class="lede"><code>llms.txt</code> is the front door for AI readers; OpenAPI and MCP are how they get past the lobby. This guide covers
@@ -248,7 +248,7 @@ scores on the <a href="/ai-index/">Index</a>.</div>`,
     slug: "ai-seo-vs-geo-vs-aeo",
     title: "AI SEO vs GEO vs AEO: What Actually Matters",
     description:
-      "Generative engine optimization, answer engine optimization, AI SEO and AI visibility are four names for mostly the same work. Here is what the labels mean, where they genuinely differ, and the eight things that decide whether an AI can use your site at all — measured across the most-visited sites on the web, audited every week.",
+      "AI SEO vs GEO vs AEO: what each label means, where they really differ, and the eight things that decide whether AI can use your site, measured weekly.",
     updated: "2026-10-05",
     body: (ctx) => `
 <p class="lede">Four labels are competing to name the same job: <b>AI SEO</b>, <b>GEO</b> (generative engine optimization),
@@ -321,7 +321,7 @@ first. The labels are marketing; the nine checks are not.</div>`,
     slug: "technical-seo-for-ai-discovery",
     title: "AI SEO: How to Get Your Site Read by AI Agents",
     description:
-      "Technical SEO for AI discovery: search engines and AI agents want mostly the same things from your site — but agents fail in different places. Server rendering, bot walls, structured data, one-hop navigation, and how to measure your AI visibility with real agent transcripts.",
+      "Technical SEO for AI crawlers and agents: server rendering, bot walls, structured data and navigation, and how to measure your AI visibility.",
     updated: "2026-09-14",
     body: (ctx) => `
 <p class="lede">Classic technical SEO asks whether a crawler can find, fetch and understand your pages. AI discovery asks the same
@@ -388,7 +388,7 @@ and a concrete fix.</div>`,
     title: "AI Visibility & AI Readiness: Microsoft's Checklist for Your Website",
     description:
       // At most 160 characters: Bing Webmaster Tools flags longer meta descriptions as an error.
-      "Microsoft's AI readiness checklist for websites: IndexNow, Clarity AI visibility, structured data, UCP, NLWeb. What a free check can verify, and what only you can.",
+      "Microsoft's AI readiness checklist for websites: IndexNow, Clarity AI visibility, structured data, UCP, NLWeb. What a free check verifies, what only you see.",
     updated: "2026-12-07",
     body: (ctx) => `
 <p class="lede">Microsoft Advertising&rsquo;s <a href="https://about.ads.microsoft.com/en/resources/discover/insights/ai-maturity-framework" rel="nofollow noopener">AI

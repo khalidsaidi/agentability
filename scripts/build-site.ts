@@ -71,6 +71,21 @@ const OG_IMAGE = path.join(REPO_ROOT, "assets/og.png");
 // Episodes recorded before producerModel existed (Aug–Sep 2026) were produced by Opus 5.
 const LEGACY_PRODUCER_MODEL = "claude-opus-5";
 
+// Meta descriptions stay within 160 characters: Bing Webmaster Tools flags longer ones as an
+// error, and Google cuts the snippet there anyway. The core always goes in; optional sentences
+// follow in order while they fit. Checked 2026-12-07: no query that reaches any page depends on
+// a word found only in its description (every one is also in the title or body).
+const DESCRIPTION_MAX = 160;
+function fitDescription(core: string, ...optional: Array<string | false | null | undefined>): string {
+  let out = core.trim();
+  for (const piece of optional) {
+    if (!piece) continue;
+    const next = `${out} ${piece.trim()}`;
+    if (next.length <= DESCRIPTION_MAX) out = next;
+  }
+  return out.length <= DESCRIPTION_MAX ? out : `${out.slice(0, DESCRIPTION_MAX - 1).replace(/\s+\S*$/, "")}…`;
+}
+
 function esc(v: unknown): string {
   return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -1285,8 +1300,12 @@ with verbatim transcripts, reproducible checks, and open data. History accrues w
     shell({
       title: "Agentability — can AI agents actually use the web?",
       description: latest
-        ? `${s ? s.pctWalled : 0}% of the ${s ? s.audited : ""} most-visited sites block AI agents at the door. A real AI agent also runs web errands every day, every transcript published: ${latest.stats.completed} of ${latest.stats.tasks} finished in the latest episode. Free AI visibility scores for every site.`
-        : "An open experiment: a real AI agent attempts everyday web errands each day with every transcript published verbatim, alongside an index of well-known sites scored for AI-agent readiness.",
+        ? fitDescription(
+            `${s ? s.pctWalled : 0}% of the ${s ? s.audited : ""} most-visited sites block AI agents at the door.`,
+            "A real AI agent runs web errands daily, every transcript published.",
+            "Free AI visibility scores."
+          )
+        : "A real AI agent attempts everyday web errands each day, every transcript published, beside an index of sites scored for AI-agent readiness.",
       canonicalPath: "/",
       body: landingBody,
       jsonLd: {
@@ -1312,7 +1331,11 @@ with verbatim transcripts, reproducible checks, and open data. History accrues w
         // Search Console says the demand is "ai agent readiness checker / checklist /
         // assessment" — queries this page answers but never said the words for.
         title: "AI Agent Readiness Checker — look up any site's score",
-        description: `Check how ready any site is for AI agents: llms.txt, AI-crawler policy, readable content, structured data, MCP. ${s.audited} sites scored, ${s.pctWalled}% block AI agents at the door. Free, updated ${generated}.`,
+        description: fitDescription(
+          `AI agent readiness checker: scores for the ${s.audited} most-visited sites; ${s.pctWalled}% block AI agents at the door.`,
+          "Check any website free.",
+          `Updated ${generated}.`
+        ),
         canonicalPath: "/ai-index/",
         body: `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · AI-Readiness Index · updated ${generated}</p>
@@ -1481,9 +1504,14 @@ ${summary.unreachable.length ? `<p style="margin-top:14px;color:#667085;font-siz
           // page: lead with the question someone would actually ask about a site,
           // and put the score where it reads as an answer.
           title: `Is ${r.domain} ready for AI agents? ${r.score}/100`,
-          description: `${isWalled(r) ? `${r.domain} blocks AI agents at the door: a plain fetch gets a wall, not the page. ` : ""}${r.domain} scores ${r.score}/100 (${r.grade}) for AI-agent readiness — ${
-            r.checks.filter((c: any) => c.status === "pass").length
-          } of ${r.checks.length} checks passed${r.paradox ? ", and it publishes llms.txt while blocking AI crawlers" : ""}.${webMcpTools(r.domain).length ? ` It registers ${webMcpTools(r.domain).length} WebMCP tool${webMcpTools(r.domain).length === 1 ? "" : "s"} for AI agents in Chrome.` : ""} Can an agent read it, and what would it take to fix? Free check-by-check report.`,
+          description: fitDescription(
+            `${r.domain} scores ${r.score}/100 (${r.grade}) for AI-agent readiness: ${r.checks.filter((c: any) => c.status === "pass").length} of ${r.checks.length} checks passed.`,
+            isWalled(r) && "It blocks AI agents at the door.",
+            r.paradox && "It publishes llms.txt while blocking AI crawlers.",
+            webMcpTools(r.domain).length > 0 && `It registers ${webMcpTools(r.domain).length} WebMCP tool${webMcpTools(r.domain).length === 1 ? "" : "s"}.`,
+            "Free check-by-check report.",
+            "What would it take to fix?"
+          ),
           canonicalPath: `/ai-index/site/${r.domain}/`,
           body: `
 <p class="eyebrow"><a href="/ai-index/" style="text-decoration:none;color:inherit">← AI-Readiness Index</a></p>
@@ -1646,7 +1674,10 @@ free, updated weekly.</div>`,
         path.join(OUT, "shops/index.html"),
         shell({
           title: `AI Shopping Agents: Can They Buy From These ${shops.length} Shops?`,
-          description: `Agentic commerce readiness of ${shops.length} online shops: ${Math.round((100 * shopsWalled.length) / shops.length)}% block AI agents at the door and ${withUcp.length} publish a Universal Commerce Protocol (UCP) profile. Free, updated ${generated}.`,
+          description: fitDescription(
+            `Can AI shopping agents use ${shops.length} big online shops? ${Math.round((100 * shopsWalled.length) / shops.length)}% block AI agents at the door; ${withUcp.length} publish a UCP profile.`,
+            `Free, updated ${generated}.`
+          ),
           canonicalPath: "/shops/",
           body: `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Agentic commerce · updated ${generated}</p>
@@ -1739,7 +1770,11 @@ ${withTools
       path.join(OUT, "webmcp/index.html"),
       shell({
         title: `WebMCP in Chrome: ${withTools.length} of the ${s.audited} Top Sites Give AI Agents Tools`,
-        description: `Which of the web's ${s.audited} most-visited sites use WebMCP (web MCP) to give AI agents tools, measured in Chrome every week: ${withTools.length} sites, ${allTools.length} tools, and how few are labelled read-only or ask the user first. Updated ${scanDate}.`,
+        description: fitDescription(
+          `WebMCP in Chrome: ${withTools.length} of the ${s.audited} most-visited sites give AI agents tools (web MCP), measured weekly.`,
+          "Few are labelled read-only.",
+          `Updated ${scanDate}.`
+        ),
         canonicalPath: "/webmcp/",
         body: `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · WebMCP · scanned ${scanDate}</p>
@@ -1854,7 +1889,8 @@ serves it, and one to <code>/mcp</code>, where Microsoft&rsquo;s reference serve
 NLWeb&rsquo;s tools: <code>ask</code> on the Wix path, or at <code>/mcp</code> <code>ask</code> together with the specification&rsquo;s
 <code>await</code> or the reference server&rsquo;s <code>list_sites</code> or <code>who</code>. A site that returns a web page for every address,
 or the general <code>/_api/mcp</code> that every Wix site has, does not count. We also read the site&rsquo;s robots.txt, which every audit
-fetches anyway, for the <code>schemamap:</code> lines the specification uses to advertise a site&rsquo;s structured-data feeds. The rules
+fetches anyway, for the <code>schemamap:</code> lines the specification uses to advertise a site&rsquo;s structured-data feeds, and count one only if the
+file it points to really is a Schema Map: a line pointing at an ordinary sitemap declares the intent but not the feed. The rules
 follow the <a href="https://github.com/nlweb-ai/website/blob/main/NLWEBSPEC.md" rel="nofollow noopener">NLWeb specification (v0.55)</a> and
 Microsoft&rsquo;s reference code.</p>
 <p class="lede"><b>What this misses.</b> NLWeb on a separate host, such as <code>ask.example.com</code>, or an endpoint that needs a key,
@@ -2018,7 +2054,7 @@ transcript? Open an issue — everything is versioned in public.</p>`;
     shell({
       title: "The Agent Field Test — episodes",
       description:
-        "A daily autonomous show: an AI producer turns the day's trending searches into real web errands, a real agent attempts them read-only, and every transcript is published verbatim.",
+        "A daily show: an AI producer turns trending searches into web errands, a real AI agent attempts them, and every transcript is published verbatim.",
       canonicalPath: "/fieldtest/",
       body: `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · The Agent Field Test</p>
@@ -2053,7 +2089,11 @@ ${FIELD_FAQ.map((f) => `<h3 style="font-size:.98rem;margin:18px 0 4px">${esc(f.q
       path.join(dir, "index.html"),
       shell({
         title: `Agent Field Test — ${prettyDate(ep.date)}`,
-        description: `Episode of ${prettyDate(ep.date)}: ${ep.stats.completed}/${ep.stats.tasks} tasks completed, ${ep.stats.wallsHit} bot walls, ${ep.stats.pageVisits} pages read${chosen.length ? `; picked ${chosen.map((r) => r.chosenSite).join(", ")}` : ""}. Full verbatim transcripts.`,
+        description: fitDescription(
+          `Episode of ${prettyDate(ep.date)}: ${ep.stats.completed}/${ep.stats.tasks} tasks completed, ${ep.stats.wallsHit} bot walls, ${ep.stats.pageVisits} pages read.`,
+          "Full verbatim transcripts.",
+          chosen.length > 0 && `The agent picked ${chosen.slice(0, 2).map((r) => r.chosenSite).join(" and ")}.`
+        ),
         canonicalPath: `/fieldtest/${ep.date}/`,
         body: `
 <p class="eyebrow"><a href="/fieldtest/" style="text-decoration:none;color:inherit">← All episodes</a> · ${prettyDate(ep.date)} · agent: ${esc(ep.model)}</p>
@@ -2203,7 +2243,7 @@ always on this page.</p>`;
       dir: "support",
       title: "Free AI SEO Audit: Can AI Agents Read Your Site?",
       description:
-        "Check any site free, in seconds: can AI agents read it? Nine checks, from llms.txt and AI crawler access to readable HTML and structured data, with an AI visibility score. No account needed.",
+        "Check any site free, in seconds: can AI agents read it? Nine checks, from llms.txt and AI crawler access to structured data, with an AI visibility score.",
       body: supportBody,
     },
     { dir: "terms", title: "Terms of use — Agentability", description: "Terms for Agentability's website, instant check, API, command-line tool and MCP server: free, as is, fair use, open data.", body: termsBody },
@@ -2236,7 +2276,7 @@ always on this page.</p>`;
     path.join(OUT, "guides/index.html"),
     shell({
       title: "Guides — making a website work for AI agents",
-      description: "Practical guides built on the same checks the AI-Readiness Index scores every site on: the audit checklist, llms.txt and OpenAPI, and technical SEO for AI discovery.",
+      description: "Practical guides built on the checks the AI-Readiness Index runs: the AI readiness checklist, llms.txt and OpenAPI, AI SEO vs GEO, and more.",
       canonicalPath: "/guides/",
       body: `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Guides</p>

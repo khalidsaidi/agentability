@@ -368,6 +368,20 @@ export function nlwebSchemamaps(robotsTxt: string): string[] {
   return [...new Set(out)].slice(0, 10);
 }
 
+// A Schema Map is a sitemap-protocol <urlset> declaring the Schema Feeds namespace
+// (SCHEMA_SPEC.md 4.2: xmlns:sf="http://schema.org/schemas/schemafeed/0.1"). A schemamap line
+// pointing at an ordinary sitemap (razorpay.com, Dec 2026) declares the intent, not the feed.
+export function isSchemaMap(xml: string): boolean {
+  return /<urlset\b/i.test(xml) && /schema\.org\/schemas\/schemafeed/i.test(xml);
+}
+
+// Checks only the first declared Schema Map: one request, and only for sites that declare one.
+export async function verifiedSchemamaps(declared: string[]): Promise<string[]> {
+  if (!declared.length) return [];
+  const first = await get(declared[0], "application/xml");
+  return first.ok && isSchemaMap(first.text) ? declared : [];
+}
+
 export async function detectNlweb(origin: string): Promise<{ url: string; tools: string[] } | null> {
   const results = await Promise.all(
     NLWEB_PROBES.map(async (probe) => {
@@ -934,7 +948,7 @@ export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
     const score = Math.min(100, checks.reduce((acc, c) => acc + c.points, 0));
     const paradox = llmsTxt && blocked.length >= 2;
     const nlweb = await nlwebProbe;
-    const schemamaps = robotsReadable ? nlwebSchemamaps(robots.text) : [];
+    const schemamaps = robotsReadable ? await verifiedSchemamaps(nlwebSchemamaps(robots.text)) : [];
 
     return {
       domain,
