@@ -28,10 +28,13 @@ const curl = (cmd: string) => `<pre><code>${cmd.replace(/&/g, "&amp;").replace(/
 export const GUIDES: Guide[] = [
   {
     slug: "ai-readiness-audit-checklist",
-    title: "AI SEO Checklist: 9 Checks AI Agents Run on Your Site",
+    // Retitled 2026-12-07 from "AI SEO Checklist…": Search Console's queries for this page are about
+    // readiness ("ai readiness checker" 62, "…free domain audit… ai search readiness score" 52,
+    // "ai readiness check"), and none of its top queries say "ai seo".
+    title: "AI Readiness Checklist: 9 Checks AI Agents Run on Your Site",
     description:
       "An AI readiness audit checklist you can run yourself in an hour: the nine checks that decide whether AI agents can read, understand and act on your site — llms.txt, crawler policy, readable HTML, structured data, sitemap, reachable pricing and support, MCP, OpenAPI and UCP — each with a 60-second curl test and the exact fix.",
-    updated: "2026-11-03",
+    updated: "2026-12-07",
     body: (ctx) => `
 <p class="lede">AI agents are the web's newest audience, and most sites fail them in the same handful of ways. This is the
 checklist we score the ${ctx.audited} most-visited sites on the web against every week — the same nine checks, in the same order, with a
@@ -375,5 +378,69 @@ look at your site's <a href="/ai-index/">Index report</a> — each check maps to
 
 <div class="cta">Start with the <a href="/guides/ai-readiness-audit-checklist/">audit checklist</a>. Every item has a one-line test
 and a concrete fix.</div>`,
+  },
+  {
+    // Words from evidence, 2026-12-07: Trends (US, 12 months) puts "ai visibility" at 9x llms.txt and
+    // "ai readiness" at 3x; Search Console sends "ai readiness checker" (130 impressions) and
+    // "ai readiness check website" to this site. "ai maturity framework" and "nlweb" barely register,
+    // so they sit in the body, not the title. The slug is permanent.
+    slug: "microsoft-ai-readiness-checklist",
+    title: "AI Visibility & AI Readiness: Microsoft's Checklist for Your Website",
+    description:
+      "Microsoft's AI Maturity Framework, for the website half: IndexNow, Clarity AI visibility, structured content, UCP and Copilot Checkout, plus NLWeb and Bing's AI Performance report. Which ones a free AI readiness check can verify from outside, and which only you can see.",
+    updated: "2026-12-07",
+    body: (ctx) => `
+<p class="lede">Microsoft Advertising&rsquo;s <a href="https://about.ads.microsoft.com/en/resources/discover/insights/ai-maturity-framework" rel="nofollow noopener">AI
+Maturity Framework</a> grades a business in four stages: Foundations, Scaling, Leading and Transformative. Most of it is about ads and
+teams, but a handful of items are about your website itself. Below is each of those, what it means, and whether an outside check can
+verify it. We check the ${ctx.audited} most-visited sites every week, and you can check yours at the bottom of this page.</p>
+
+<h2>The website items, stage by stage</h2>
+<table>
+<thead><tr><th>Microsoft&rsquo;s item</th><th>Stage</th><th>What it means for your site</th><th>Can a free check verify it?</th></tr></thead>
+<tbody>
+<tr><td><b>IndexNow</b> for content freshness</td><td>Scaling</td><td>Your site tells Bing (and other IndexNow engines) the moment a page
+changes, instead of waiting to be recrawled.</td><td><b>Only you can see it.</b> IndexNow uses a private key file whose name only you know.
+Check it in Bing Webmaster Tools &rarr; IndexNow.</td></tr>
+<tr><td><b>Clarity</b> and its AI Visibility metrics</td><td>Scaling, Transformative</td><td>Microsoft Clarity shows how AI assistants and
+their bots reach your site.</td><td><b>Only you can see it.</b> It is a dashboard on your own account.</td></tr>
+<tr><td><b>Structured content</b> for GEO</td><td>Transformative</td><td>Machine-readable facts about what your site is and sells: schema.org
+JSON-LD.</td><td><b>Yes.</b> Check A4 looks for schema.org JSON-LD on your homepage (15 points).</td></tr>
+<tr><td><b>Feeds</b></td><td>Foundations, Transformative</td><td>Product and content feeds that AI and ads systems read.</td><td><b>Partly.</b>
+Check A5 finds your sitemap (10 points). Product feeds you upload to Microsoft Merchant Center are private.</td></tr>
+<tr><td><b>Product data and UCP</b> for agentic commerce</td><td>Transformative</td><td>A Universal Commerce Protocol profile tells shopping
+agents what your store offers and how to buy.</td><td><b>Yes.</b> Bonus check B3 reads <code>/.well-known/ucp</code>. See
+<a href="/shops/">which big shops publish one</a>.</td></tr>
+<tr><td><b>Copilot Checkout</b></td><td>Transformative</td><td>Buying inside Microsoft Copilot.</td><td><b>No.</b> It is set up with
+Microsoft as a merchant, not something a site publishes, so it can&rsquo;t be seen from outside.</td></tr>
+</tbody></table>
+
+<h2>Two Microsoft pieces the framework doesn&rsquo;t name</h2>
+<p class="lede"><b>NLWeb.</b> Microsoft&rsquo;s open protocol for asking a website questions in plain language: a site that runs it answers at
+<code>/ask</code> and works as an MCP server, so assistants can query it directly. Wix sites can switch it on from the dashboard. <b>Our check
+looks for it</b>, without ever asking it a real question, and reports it without scoring it. See <a href="/nlweb/">which of the most-visited
+sites serve NLWeb</a>.</p>
+<p class="lede"><b>Bing&rsquo;s AI Performance report.</b> In Bing Webmaster Tools, it shows how often Microsoft Copilot and Bing&rsquo;s AI
+answers cite your pages, and the searches behind those citations. It is the closest thing to first-party AI visibility data from a search
+engine. <b>Only you can see it</b>: it is in your own Bing Webmaster account. Ours showed zero Copilot citations for agentability.org over
+six months, which is exactly why it is worth opening.</p>
+
+<h2>What the framework leaves out</h2>
+<p class="lede">Being cited starts with being readable. None of the items above helps if an AI agent can&rsquo;t fetch your page. That is
+the most common failure we measure: ${ctx.pctWalled}% of the most-visited sites turn an AI agent away at the door with a bot wall, and
+${ctx.pctClosed}% say no to AI crawlers in robots.txt. Our robots check reads eight AI agents (GPTBot, ClaudeBot, PerplexityBot,
+Google-Extended, CCBot and the user-triggered ChatGPT-User, Claude-User and Perplexity-User). It does not include Bingbot, so if Copilot
+matters to you, open <code>/robots.txt</code> and make sure Bingbot isn&rsquo;t blocked. The full list of checks is in the
+<a href="/guides/ai-readiness-audit-checklist/">AI readiness audit checklist</a>.</p>
+
+<h2>Run the free AI readiness check</h2>
+<p class="lede">It checks the items above that can be verified from outside, plus llms.txt, AI-crawler access, whether your homepage reads
+without a browser, and whether pricing, support, docs and legal pages are reachable. You get a score out of 100 and a fix for every failed
+check, in seconds.</p>
+<form class="chk-form" data-sitecheck="guide-checkout" data-source="guide-microsoft">
+  <input type="text" name="domain" placeholder="yoursite.com" autocomplete="off" spellcheck="false" aria-label="Website to check" required>
+  <button type="submit">Check it now</button>
+</form>
+<div id="guide-checkout" class="chk-out" aria-live="polite" hidden></div>`,
   },
 ];

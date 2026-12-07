@@ -90,6 +90,22 @@
     });
     out.appendChild(list);
 
+    // NLWeb: reported, not scored.
+    if (data.nlweb) {
+      var nl = el('p', 'chk-cmp');
+      nl.appendChild(el('b', null, 'NLWeb: '));
+      if (data.nlweb.detected) {
+        nl.appendChild(document.createTextNode('yes, at ' + data.nlweb.endpoint + ' (tools: ' + (data.nlweb.tools || []).join(', ') + '). '));
+      } else {
+        nl.appendChild(document.createTextNode('not found. '));
+      }
+      var nlLink = el('a', null, 'What NLWeb is, and who uses it');
+      nlLink.href = '/nlweb/';
+      nl.appendChild(nlLink);
+      nl.appendChild(document.createTextNode(' (reported, not scored).'));
+      out.appendChild(nl);
+    }
+
     var actions = el('div', 'chk-actions');
     if (data.fixPrompt) {
       actions.appendChild(copyButton('Copy a fix prompt for your coding AI', data.fixPrompt));

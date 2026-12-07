@@ -63,7 +63,7 @@ const SITE = "https://agentability.org";
 const ISSUE_NEW = "https://github.com/khalidsaidi/agentability/issues/new?template=audit-request.yml";
 const INDEXNOW_KEY = "4e1abda486c0a02493e7b6520d2ae99b";
 // Bump when evergreen copy (methodology, docs, support, privacy) changes; it feeds sitemap lastmod.
-const SITE_CONTENT_UPDATED = "2026-12-04";
+const SITE_CONTENT_UPDATED = "2026-12-07";
 // A daily feed that carries every episode ever grows without bound and readers
 // re-download it on every poll. Thirty is roughly a month of the show.
 const FEED_ITEMS = 30;
@@ -663,6 +663,10 @@ type Summary = {
     llmsTxt: boolean;
     mcp: boolean;
     ucp?: boolean;
+    // NLWeb, from the weekly Index run (reported, never scored); absent before the first run that checked it.
+    nlweb?: boolean;
+    nlwebEndpoint?: string;
+    nlwebTools?: string[];
     platform?: string;
   }>;
 };
@@ -1033,7 +1037,7 @@ ${rows
   <td><a href="/ai-index/site/${esc(r.domain)}/">${esc(r.domain)}</a> ${postureChip(r)}</td>
   <td class="num"><span class="bar"><span style="width:${Math.max(2, r.score)}%;background:${scoreColor(r.score)}"></span></span>${r.score}</td>
   <td><span class="chip">${esc(r.grade)}</span></td>
-  <td class="hide-sm">${r.llmsTxt ? '<span class="chip">llms.txt</span>' : ""} ${r.mcp ? '<span class="chip">MCP</span>' : ""} ${WEBMCP_SITES.has(r.domain) ? '<a class="chip" href="/webmcp/" title="Registers WebMCP tools for in-browser AI agents">WebMCP</a>' : ""}</td>
+  <td class="hide-sm">${r.llmsTxt ? '<span class="chip">llms.txt</span>' : ""} ${r.mcp ? '<span class="chip">MCP</span>' : ""} ${WEBMCP_SITES.has(r.domain) ? '<a class="chip" href="/webmcp/" title="Registers WebMCP tools for in-browser AI agents">WebMCP</a>' : ""} ${r.nlweb ? '<a class="chip" href="/nlweb/" title="Serves NLWeb, Microsoft\'s natural-language protocol for AI agents">NLWeb</a>' : ""}</td>
 </tr>`
   )
   .join("\n")}
@@ -1228,7 +1232,7 @@ they actually are for an agent.</p>
 </div>
 <p class="orient rise d4">New here? <a href="/fieldtest/${latest.date}/">Watch an agent try and fail</a> ·
 <a href="/ai-index/">look up a site's score</a> · <a href="/guides/ai-readiness-audit-checklist/">fix your own site</a> ·
-<a href="/shops/">see if AI can shop these stores</a> · <a href="/webmcp/">see who uses WebMCP</a> · <a href="#check">check yours now, free</a> · <a href="/support/#use-in-your-ai">use it inside Claude or ChatGPT</a> · <a href="/docs/">take the raw data</a></p>
+<a href="/shops/">see if AI can shop these stores</a> · <a href="/webmcp/">see who uses WebMCP</a> · <a href="/nlweb/">and NLWeb</a> · <a href="#check">check yours now, free</a> · <a href="/support/#use-in-your-ai">use it inside Claude or ChatGPT</a> · <a href="/docs/">take the raw data</a></p>
 <div class="ticker rise d4"><div class="ticker-track">${tickerSpans}${tickerSpans}</div></div>
 <h2>Where it got interesting</h2>
 ${segCards(latest)}`
@@ -1504,6 +1508,12 @@ ${robotsRow}
 <tbody>${checksRows}</tbody>
 </table>
 ${webMcpTools(r.domain).length ? `<p class="lede"><b>WebMCP:</b> in Chrome, ${esc(r.domain)}&rsquo;s homepage registers ${webMcpTools(r.domain).length} <a href="/webmcp/">WebMCP</a> tool${webMcpTools(r.domain).length === 1 ? "" : "s"} for in-browser AI agents: ${webMcpTools(r.domain).map((t) => `<code>${esc(t.name)}</code>`).join(", ")}. ${webMcpTools(r.domain).filter((t) => t.readOnly).length} marked read-only, ${webMcpTools(r.domain).filter((t) => t.consequential).length} marked to ask the user first. Reported, not scored.</p>` : ""}
+${(() => {
+  const nl = summary?.leaderboard.find((x) => x.domain === r.domain);
+  return nl?.nlweb && nl.nlwebEndpoint
+    ? `<p class="lede"><b>NLWeb:</b> ${esc(r.domain)} serves <a href="/nlweb/">NLWeb</a>, Microsoft&rsquo;s open protocol that lets AI agents ask a site questions in plain language, at <code>${esc(nl.nlwebEndpoint)}</code> (tools: ${(nl.nlwebTools ?? []).map((t) => `<code>${esc(t)}</code>`).join(", ")}). Reported, not scored.</p>`
+    : "";
+})()}
 ${(appearances.get(r.domain) ?? []).length
     ? `<h2>What happened when an agent tried to use it</h2>
 <p class="lede">A real agent ran ${(appearances.get(r.domain) ?? []).length === 1 ? "an errand" : "errands"} against ${esc(r.domain)} in the
@@ -1781,14 +1791,94 @@ To check your site the way agents without a browser see it, <a href="/#check">ru
     console.log(`WebMCP page: ${withTools.length} of ${loaded.length} loaded sites register ${allTools.length} tools`);
   }
 
+  // ---------- NLWeb: which audited sites serve Microsoft's NLWeb protocol ----------
+  // Checked in every Index audit by scripts/lib/evaluate-site.ts (detectNlweb); reported, never scored.
+  // Rendered only once a run has checked it, so the page never shows a count nobody measured.
+  if (summary && s && summary.leaderboard.some((r) => r.nlweb !== undefined)) {
+    const withNlweb = summary.leaderboard.filter((r) => r.nlweb);
+    const checkedCount = summary.leaderboard.filter((r) => r.nlweb !== undefined).length;
+    const wix = withNlweb.filter((r) => (r.nlwebEndpoint ?? "").includes("/_api/nlweb/"));
+    const nlTable = withNlweb.length
+      ? `<table>
+<thead><tr><th class="num">#</th><th>Site</th><th>Endpoint</th><th>Tools</th></tr></thead>
+<tbody>
+${withNlweb
+  .map(
+    (r) => `<tr>
+  <td class="num">${r.rank}</td>
+  <td><a href="/ai-index/site/${esc(r.domain)}/">${esc(r.domain)}</a></td>
+  <td><code>${esc(r.nlwebEndpoint ?? "")}</code></td>
+  <td>${(r.nlwebTools ?? []).map((t) => `<code>${esc(t)}</code>`).join(", ")}</td>
+</tr>`
+  )
+  .join("\n")}
+</tbody></table>`
+      : `<p class="lede"><b>None of the ${checkedCount} sites serves NLWeb where an agent can find it.</b> Not one of the web&rsquo;s
+most-visited sites answers at either address NLWeb uses. So far, the protocol has reached smaller sites through platforms such as
+Wix rather than the big names.</p>`;
+    await fsp.mkdir(path.join(OUT, "nlweb"), { recursive: true });
+    await fsp.writeFile(
+      path.join(OUT, "nlweb/index.html"),
+      shell({
+        title: `NLWeb Adoption: ${withNlweb.length} of the ${checkedCount} Most-Visited Sites`,
+        description: `Which of the web's ${checkedCount} most-visited sites serve NLWeb, Microsoft's open protocol for asking a website questions in plain language, checked every week: ${withNlweb.length} found. How we detect it without spending a site's AI budget, and how to check your own site free. Updated ${generated}.`,
+        canonicalPath: "/nlweb/",
+        body: `
+<p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · NLWeb · checked ${generated}</p>
+<h1>Which of the most-visited sites serve NLWeb?</h1>
+<p class="lede"><a href="https://github.com/nlweb-ai/NLWeb" rel="nofollow noopener">NLWeb</a> is Microsoft&rsquo;s open protocol for asking a
+website questions in plain language. A site that runs it answers at <code>/ask</code>, and also works as an MCP server at <code>/mcp</code>,
+so AI assistants and agents can query its content directly instead of scraping pages. Wix lets its sites switch it on from the dashboard.
+Every week, as part of the <a href="/ai-index/">AI-Readiness Index</a>, we check each of the ${checkedCount} sites for it.</p>
+
+<div class="meter2">
+  <div><b>${withNlweb.length}</b><span>serve NLWeb</span></div>
+  <div><b>${checkedCount}</b><span>sites checked</span></div>
+  <div><b>${wix.length}</b><span>through Wix</span></div>
+</div>
+
+${nlTable}
+
+<h2>How we check, without spending a site&rsquo;s money</h2>
+<p class="lede">NLWeb&rsquo;s <code>/ask</code> runs a search and can call a large language model, which the site pays for, so we never ask it a
+question. We send two MCP <code>tools/list</code> requests, which NLWeb answers from a fixed list: one to <code>/_api/nlweb/mcp</code>, where Wix
+serves it, and one to <code>/mcp</code>, where Microsoft&rsquo;s reference server does. A site counts only if the answer is MCP JSON naming
+NLWeb&rsquo;s tools: <code>ask</code> on the Wix path, or <code>ask</code> with <code>list_sites</code> or <code>who</code> at <code>/mcp</code>. A site that
+returns a web page for every address, or the general <code>/_api/mcp</code> that every Wix site has, does not count.</p>
+<p class="lede"><b>What this misses.</b> NLWeb on a separate host, such as <code>ask.example.com</code>, or an endpoint that needs a key,
+can&rsquo;t be found from outside: NLWeb has no standard way to announce itself. So these numbers are a floor. NLWeb is reported here, not
+scored, so it never changes a site&rsquo;s score. The data is in the <a href="/data/summary.json">Index summary</a> (<code>nlweb</code>,
+<code>nlwebEndpoint</code>).</p>
+
+<h2>Check your own site</h2>
+<p class="lede">The free <a href="/#check">instant check</a> runs the same NLWeb test, along with the nine checks AI agents rely on. On Wix,
+NLWeb is under <b>SEO &amp; GEO &rarr; Tools and settings &rarr; Connect to NLWeb</b>. See also <a href="/webmcp/">which sites use WebMCP</a>,
+its in-browser counterpart.</p>`,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Dataset",
+          name: "NLWeb adoption among the most-visited websites",
+          description: `Weekly check of which of the ${checkedCount} most-visited sites serve NLWeb, with the endpoint and tools found.`,
+          url: `${SITE}/nlweb/`,
+          dateModified: summary.generatedAt,
+          distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/data/summary.json` },
+          creator: { "@type": "Organization", name: "Agentability", url: SITE },
+        },
+      }),
+      "utf8"
+    );
+    console.log(`NLWeb page: ${withNlweb.length} of ${checkedCount} sites serve NLWeb`);
+  }
+
   // ---------- Methodology ----------
   const methodologyBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Methodology</p>
 <h1>How scoring works</h1>
 <p class="lede">Nine checks — six scored out of 100, three bonuses — all against public surfaces, all reproducible
 with plain HTTP requests. No invented standards: every check is traceable to a convention that real AI systems use in
-2026. One signal is reported but not scored: <a href="/webmcp/">WebMCP</a>, which needs a real browser to see and is measured
-in Chrome once a week.</p>
+2026. Two signals are reported but not scored: <a href="/webmcp/">WebMCP</a>, which needs a real browser to see and is measured
+in Chrome once a week, and <a href="/nlweb/">NLWeb</a>, which every audit and every instant check asks for with two MCP
+<code>tools/list</code> requests, never a real question.</p>
 
 <h2>Which sites are audited, and why those</h2>
 <p class="lede">The panel is derived, not hand-picked. Every rebuild takes the current
@@ -2167,6 +2257,7 @@ nothing you can't test with curl.</p>
 <p class="eyebrow"><a href="/guides/" style="text-decoration:none;color:inherit">← Guides</a> · updated ${prettyDate(g.updated)}</p>
 <h1>${esc(g.title)}</h1>
 <div class="guide">${g.body(guideCtx)}</div>
+${g.body(guideCtx).includes("data-sitecheck") ? `<script src="${CHECK_JS_SRC}" defer></script>` : ""}
 <p class="lede" style="margin-top:34px">Related: ${others.map((o) => `<a href="/guides/${o.slug}/">${esc(o.title)}</a>`).join(" · ")}</p>`,
         jsonLd: {
           "@context": "https://schema.org",
@@ -2213,6 +2304,7 @@ nothing you can't test with curl.</p>
       `- Data docs (endpoints and attribution): ${SITE}/docs/`,
       `- AI shopping agents: which online shops they can read (agentic commerce, UCP): ${SITE}/shops/`,
       `- WebMCP adoption: which of the most-visited sites register WebMCP tools, measured weekly in Chrome: ${SITE}/webmcp/`,
+      `- NLWeb adoption: which of the most-visited sites serve Microsoft's NLWeb protocol, checked weekly: ${SITE}/nlweb/`,
       `- Support (audit requests, disputes): ${SITE}/support/`,
       `- Instant check of any site: POST ${SITE}/api/check with JSON {"domain":"example.com"} (rate limited)`,
       `- MCP server (tools: check_site, lookup_index, get_findings): ${SITE}/mcp`,
@@ -2260,6 +2352,7 @@ nothing you can't test with curl.</p>
     ["/terms/", SITE_CONTENT_UPDATED],
     ...(fs.existsSync(path.join(OUT, "shops/index.html")) ? [["/shops/", indexDate] as [string, string]] : []),
     ...(WEBMCP && fs.existsSync(path.join(OUT, "webmcp/index.html")) ? [["/webmcp/", WEBMCP.generatedAt.slice(0, 10)] as [string, string]] : []),
+    ...(fs.existsSync(path.join(OUT, "nlweb/index.html")) ? [["/nlweb/", indexDate] as [string, string]] : []),
     ...domains.map((d): [string, string] => [`/ai-index/site/${d}/`, indexDate]),
   ];
   await fsp.writeFile(

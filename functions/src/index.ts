@@ -32,7 +32,7 @@ const CACHE_HOURS = 24;
 // Bump whenever the shape of a result changes, so a cached result from older
 // code is recomputed instead of served without the new fields. Version 1 had no
 // fixes and no comparison with the Index.
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3; // 3: results carry nlweb
 const CHECK_TIMEOUT_MS = 45_000;
 // Firestore deletes counters and cached results after this (TTL on expiresAt).
 const KEEP_DAYS = 2;
@@ -95,6 +95,10 @@ function publicShape(r: Awaited<ReturnType<typeof evaluateSite>>) {
     paradox: r.paradox,
     robotsReadable: r.robotsReadable ?? null,
     checks,
+    // NLWeb (Microsoft's natural-language protocol for sites): reported, not scored.
+    nlweb: r.nlwebEndpoint
+      ? { detected: true, endpoint: r.nlwebEndpoint.url, tools: r.nlwebEndpoint.tools }
+      : { detected: false },
     fixPrompt: fixPrompt(r.domain, toFix),
   };
 }
@@ -233,7 +237,7 @@ function buildMcpServer(ip: string): McpServer {
     {
       title: "Check a website now",
       description:
-        "Run a live AI-agent readiness check of a public website: whether an agent can fetch and read it, what robots.txt allows, structured data, sitemap, reachable pricing/support/docs/legal, and MCP, OpenAPI and UCP. Returns a 0-100 score and each check's result. Takes 2-10 seconds; results are cached for 24 hours. Limited to 10 checks per hour per client.",
+        "Run a live AI-agent readiness check of a public website: whether an agent can fetch and read it, what robots.txt allows, structured data, sitemap, reachable pricing/support/docs/legal, and MCP, OpenAPI and UCP. Returns a 0-100 score and each check's result, plus whether the site serves NLWeb (reported, not scored). Takes 2-10 seconds; results are cached for 24 hours. Limited to 10 checks per hour per client.",
       inputSchema: { domain: z.string().max(300).describe("The site to check, e.g. example.com") },
       annotations: { title: "Check a website now", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },

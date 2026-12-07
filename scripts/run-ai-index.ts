@@ -130,6 +130,9 @@ async function main() {
       llmsTxt: r.signals.llmsTxt,
       mcp: r.signals.mcp,
       ucp: r.signals.ucp,
+      // Reported, never scored. false for a carried-forward audit from before NLWeb was checked.
+      nlweb: Boolean(r.signals.nlweb),
+      ...(r.nlwebEndpoint ? { nlwebEndpoint: r.nlwebEndpoint.url, nlwebTools: r.nlwebEndpoint.tools } : {}),
       ...(r.platform ? { platform: r.platform } : {}),
     }));
 
@@ -161,6 +164,7 @@ async function main() {
       : 0,
     pctLlmsTxt: pct(complete.filter((r) => r.signals.llmsTxt).length),
     pctMcp: pct(complete.filter((r) => r.signals.mcp).length),
+    nlwebCount: complete.filter((r) => r.signals.nlweb).length,
     pctStructuredData: pct(complete.filter((r) => r.signals.structuredData).length),
     pctBlockingSomeAI: pct(complete.filter((r) => r.posture !== "open").length),
     pctClosed: pct(complete.filter((r) => r.posture === "closed").length),

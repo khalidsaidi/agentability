@@ -44,6 +44,8 @@ export type SiteEvaluation = {
     mcp: boolean;
     openapi: boolean;
     ucp: boolean;
+    // NLWeb (Microsoft's open protocol for natural-language queries to a site). Reported, never scored.
+    nlweb?: boolean;
     structuredData: boolean;
     sitemap: boolean;
     parseableText: boolean;
@@ -52,6 +54,8 @@ export type SiteEvaluation = {
   // Shopify default, so a bare "UCP: yes" says nothing about the merchant
   // without this beside it.
   platform?: "Shopify" | "WooCommerce" | "BigCommerce" | "Salesforce" | "Wix" | "Squarespace" | "Magento";
+  // Where NLWeb answered, when it did: the MCP endpoint and the tools it lists.
+  nlwebEndpoint?: { url: string; tools: string[] };
   error?: string;
   // Set by the runner when a transiently unreachable domain reuses its last
   // successful audit instead of dropping off the index.
@@ -287,6 +291,82 @@ function gradeFor(score: number, posture: string): string {
   return "F";
 }
 
+// ---------- NLWeb ----------
+// NLWeb (https://github.com/nlweb-ai/NLWeb) serves /ask and /mcp; Wix serves it at /_api/nlweb/mcp.
+// We only ever send MCP `tools/list`: the reference server answers it from a fixed list, with no
+// LLM or vector search. A real /ask query can spend the site's LLM money, so we never send one.
+// At most two POSTs. A hit needs JSON-RPC that names NLWeb's tools, so a site that answers every
+// path with an HTML page (or Wix's generic /_api/mcp, which every Wix site has) is not a hit.
+const NLWEB_PROBES: Array<{ path: string; isNlweb: (tools: string[]) => boolean }> = [
+  // Wix: the path itself is NLWeb's; its tools/list returns "ask".
+  { path: "/_api/nlweb/mcp", isNlweb: (t) => t.includes("ask") },
+  // Reference server: "ask" plus its "list_sites" or "who" tools, so an unrelated MCP server
+  // that happens to have an "ask" tool does not count.
+  { path: "/mcp", isNlweb: (t) => t.includes("ask") && (t.includes("list_sites") || t.includes("who")) },
+];
+
+export function parseMcpToolNames(body: string): string[] | null {
+  let text = body.trim();
+  // Streamable HTTP may answer as server-sent events: take the first data line.
+  if (!text.startsWith("{")) {
+    const data = text.split(/\r?\n/).find((l) => l.startsWith("data:"));
+    if (!data) return null;
+    text = data.slice(5).trim();
+  }
+  try {
+    const doc = JSON.parse(text);
+    const tools = doc?.result?.tools;
+    if (!Array.isArray(tools)) return null;
+    return tools.map((t: any) => String(t?.name ?? "")).filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
+async function postJson(url: string, body: unknown): Promise<{ status: number; text: string; contentType: string; finalUrl: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    let target = url;
+    for (let hop = 0; hop <= 2; hop++) {
+      const response = await fetchImpl(target, {
+        method: "POST",
+        headers: { "User-Agent": UA, "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+        body: JSON.stringify(body),
+        redirect: "manual",
+        signal: controller.signal,
+      });
+      const location = response.headers.get("location");
+      // Only 307/308 keep the method and body; anything else means no MCP server here.
+      if ((response.status === 307 || response.status === 308) && location && hop < 2) {
+        target = new URL(location, target).toString();
+        continue;
+      }
+      const contentType = response.headers.get("content-type") || "";
+      const text = new TextDecoder("utf-8", { fatal: false }).decode(await readCapped(response));
+      return { status: response.status, text, contentType, finalUrl: target };
+    }
+    return { status: 0, text: "", contentType: "", finalUrl: target };
+  } catch {
+    return { status: 0, text: "", contentType: "", finalUrl: url };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function detectNlweb(origin: string): Promise<{ url: string; tools: string[] } | null> {
+  const results = await Promise.all(
+    NLWEB_PROBES.map(async (probe) => {
+      const url = `${origin}${probe.path}`;
+      const r = await postJson(url, { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
+      if (r.status !== 200 || /html/i.test(r.contentType)) return null;
+      const tools = parseMcpToolNames(r.text);
+      return tools && probe.isNlweb(tools) ? { url: r.finalUrl, tools } : null;
+    })
+  );
+  return results.find(Boolean) ?? null;
+}
+
 export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
   const started = Date.now();
   const checkedAt = new Date().toISOString();
@@ -300,6 +380,9 @@ export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
     const withWww = await get(`https://www.${domain}/`, "text/html");
     if (withWww.ok || withWww.status !== 0) origin = `https://www.${domain}`;
   }
+
+  // Started now, awaited at the end: it never changes the score.
+  const nlwebProbe = detectNlweb(origin).catch(() => null);
 
   try {
     // Fetch everything we need up front, in parallel.
@@ -836,6 +919,7 @@ export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
     const platform = platformOf(home.text, home.contentType);
     const score = Math.min(100, checks.reduce((acc, c) => acc + c.points, 0));
     const paradox = llmsTxt && blocked.length >= 2;
+    const nlweb = await nlwebProbe;
 
     return {
       domain,
@@ -849,8 +933,9 @@ export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
       checks,
       robots: policies,
       robotsReadable,
-      signals: { llmsTxt, mcp, openapi, ucp: Boolean(ucp), structuredData, sitemap, parseableText: parseable },
+      signals: { llmsTxt, mcp, openapi, ucp: Boolean(ucp), nlweb: Boolean(nlweb), structuredData, sitemap, parseableText: parseable },
       ...(platform ? { platform } : {}),
+      ...(nlweb ? { nlwebEndpoint: nlweb } : {}),
     };
   } catch (error: any) {
     return {
