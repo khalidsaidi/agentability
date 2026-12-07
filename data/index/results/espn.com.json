@@ -1,10 +1,10 @@
 {
  "domain": "espn.com",
- "checkedAt": "2026-12-07T20:01:52.872Z",
+ "checkedAt": "2026-12-07T21:41:08.267Z",
  "status": "complete",
- "elapsedMs": 421,
- "score": 73,
- "grade": "B",
+ "elapsedMs": 316,
+ "score": 18,
+ "grade": "F",
  "posture": "selective",
  "paradox": false,
  "checks": [
@@ -27,18 +27,18 @@
   {
    "id": "A3",
    "title": "Content readable without a browser",
-   "status": "pass",
-   "points": 25,
+   "status": "fail",
+   "points": 0,
    "maxPoints": 25,
-   "detail": "Plain fetch of the homepage yields ~1395 words of visible text."
+   "detail": "Plain fetch of the homepage yields ~0 words of visible text."
   },
   {
    "id": "A4",
    "title": "Structured data (schema.org JSON-LD)",
-   "status": "pass",
-   "points": 15,
+   "status": "fail",
+   "points": 0,
    "maxPoints": 15,
-   "detail": "Valid JSON-LD found on the homepage."
+   "detail": "No machine-readable entity markup on the homepage."
   },
   {
    "id": "A5",
@@ -51,10 +51,10 @@
   {
    "id": "A6",
    "title": "Everyday agent tasks reachable from the homepage",
-   "status": "pass",
-   "points": 15,
+   "status": "fail",
+   "points": 0,
    "maxPoints": 20,
-   "detail": "Reached from homepage: support/contact (/espn/news/story), docs/api (fan.api.espn.com), legal/privacy."
+   "detail": "The homepage answered 202, but a plain fetch of it yields no readable page (see A3), so there were no links to follow. This scores zero because an agent reads what you sent, not what renders in a browser; it is not evidence the pages are missing."
   },
   {
    "id": "B1",
@@ -121,8 +121,9 @@
   "mcp": false,
   "openapi": false,
   "ucp": false,
-  "structuredData": true,
+  "nlweb": false,
+  "structuredData": false,
   "sitemap": true,
-  "parseableText": true
+  "parseableText": false
  }
 }
