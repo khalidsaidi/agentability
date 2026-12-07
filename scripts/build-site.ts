@@ -667,6 +667,7 @@ type Summary = {
     nlweb?: boolean;
     nlwebEndpoint?: string;
     nlwebTools?: string[];
+    nlwebSchemamaps?: string[];
     platform?: string;
   }>;
 };
@@ -1510,9 +1511,12 @@ ${robotsRow}
 ${webMcpTools(r.domain).length ? `<p class="lede"><b>WebMCP:</b> in Chrome, ${esc(r.domain)}&rsquo;s homepage registers ${webMcpTools(r.domain).length} <a href="/webmcp/">WebMCP</a> tool${webMcpTools(r.domain).length === 1 ? "" : "s"} for in-browser AI agents: ${webMcpTools(r.domain).map((t) => `<code>${esc(t.name)}</code>`).join(", ")}. ${webMcpTools(r.domain).filter((t) => t.readOnly).length} marked read-only, ${webMcpTools(r.domain).filter((t) => t.consequential).length} marked to ask the user first. Reported, not scored.</p>` : ""}
 ${(() => {
   const nl = summary?.leaderboard.find((x) => x.domain === r.domain);
-  return nl?.nlweb && nl.nlwebEndpoint
-    ? `<p class="lede"><b>NLWeb:</b> ${esc(r.domain)} serves <a href="/nlweb/">NLWeb</a>, Microsoft&rsquo;s open protocol that lets AI agents ask a site questions in plain language, at <code>${esc(nl.nlwebEndpoint)}</code> (tools: ${(nl.nlwebTools ?? []).map((t) => `<code>${esc(t)}</code>`).join(", ")}). Reported, not scored.</p>`
-    : "";
+  if (!nl?.nlweb) return "";
+  const parts = [
+    ...(nl.nlwebEndpoint ? [`serves it at <code>${esc(nl.nlwebEndpoint)}</code> (tools: ${(nl.nlwebTools ?? []).map((t) => `<code>${esc(t)}</code>`).join(", ")})`] : []),
+    ...(nl.nlwebSchemamaps?.length ? [`advertises a Schema Map in robots.txt (${nl.nlwebSchemamaps.map((u) => `<code>${esc(u)}</code>`).join(", ")})`] : []),
+  ];
+  return `<p class="lede"><b>NLWeb:</b> ${esc(r.domain)} uses <a href="/nlweb/">NLWeb</a>, Microsoft&rsquo;s open protocol that lets AI agents ask a site questions in plain language: it ${parts.join(", and ")}. Reported, not scored.</p>`;
 })()}
 ${(appearances.get(r.domain) ?? []).length
     ? `<h2>What happened when an agent tried to use it</h2>
@@ -1798,17 +1802,19 @@ To check your site the way agents without a browser see it, <a href="/#check">ru
     const withNlweb = summary.leaderboard.filter((r) => r.nlweb);
     const checkedCount = summary.leaderboard.filter((r) => r.nlweb !== undefined).length;
     const wix = withNlweb.filter((r) => (r.nlwebEndpoint ?? "").includes("/_api/nlweb/"));
+    const withSchemamap = withNlweb.filter((r) => r.nlwebSchemamaps?.length);
     const nlTable = withNlweb.length
       ? `<table>
-<thead><tr><th class="num">#</th><th>Site</th><th>Endpoint</th><th>Tools</th></tr></thead>
+<thead><tr><th class="num">#</th><th>Site</th><th>Endpoint</th><th>Tools</th><th>Schema Map (robots.txt)</th></tr></thead>
 <tbody>
 ${withNlweb
   .map(
     (r) => `<tr>
   <td class="num">${r.rank}</td>
   <td><a href="/ai-index/site/${esc(r.domain)}/">${esc(r.domain)}</a></td>
-  <td><code>${esc(r.nlwebEndpoint ?? "")}</code></td>
-  <td>${(r.nlwebTools ?? []).map((t) => `<code>${esc(t)}</code>`).join(", ")}</td>
+  <td>${r.nlwebEndpoint ? `<code>${esc(r.nlwebEndpoint)}</code>` : "&mdash;"}</td>
+  <td>${(r.nlwebTools ?? []).map((t) => `<code>${esc(t)}</code>`).join(", ") || "&mdash;"}</td>
+  <td>${(r.nlwebSchemamaps ?? []).map((u) => `<code>${esc(u)}</code>`).join(", ") || "&mdash;"}</td>
 </tr>`
   )
   .join("\n")}
@@ -1821,7 +1827,8 @@ Wix rather than the big names.</p>`;
       path.join(OUT, "nlweb/index.html"),
       shell({
         title: `NLWeb Adoption: ${withNlweb.length} of the ${checkedCount} Most-Visited Sites`,
-        description: `Which of the web's ${checkedCount} most-visited sites serve NLWeb, Microsoft's open protocol for asking a website questions in plain language, checked every week: ${withNlweb.length} found. How we detect it without spending a site's AI budget, and how to check your own site free. Updated ${generated}.`,
+        // At most 160 characters: Bing Webmaster Tools flags longer meta descriptions as an error.
+        description: `Which of the ${checkedCount} most-visited sites serve NLWeb, Microsoft's protocol for AI agents, checked weekly: ${withNlweb.length} found. Check your own site free.`,
         canonicalPath: "/nlweb/",
         body: `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · NLWeb · checked ${generated}</p>
@@ -1835,6 +1842,7 @@ Every week, as part of the <a href="/ai-index/">AI-Readiness Index</a>, we check
   <div><b>${withNlweb.length}</b><span>serve NLWeb</span></div>
   <div><b>${checkedCount}</b><span>sites checked</span></div>
   <div><b>${wix.length}</b><span>through Wix</span></div>
+  <div><b>${withSchemamap.length}</b><span>advertise a Schema Map</span></div>
 </div>
 
 ${nlTable}
@@ -1843,8 +1851,12 @@ ${nlTable}
 <p class="lede">NLWeb&rsquo;s <code>/ask</code> runs a search and can call a large language model, which the site pays for, so we never ask it a
 question. We send two MCP <code>tools/list</code> requests, which NLWeb answers from a fixed list: one to <code>/_api/nlweb/mcp</code>, where Wix
 serves it, and one to <code>/mcp</code>, where Microsoft&rsquo;s reference server does. A site counts only if the answer is MCP JSON naming
-NLWeb&rsquo;s tools: <code>ask</code> on the Wix path, or <code>ask</code> with <code>list_sites</code> or <code>who</code> at <code>/mcp</code>. A site that
-returns a web page for every address, or the general <code>/_api/mcp</code> that every Wix site has, does not count.</p>
+NLWeb&rsquo;s tools: <code>ask</code> on the Wix path, or at <code>/mcp</code> <code>ask</code> together with the specification&rsquo;s
+<code>await</code> or the reference server&rsquo;s <code>list_sites</code> or <code>who</code>. A site that returns a web page for every address,
+or the general <code>/_api/mcp</code> that every Wix site has, does not count. We also read the site&rsquo;s robots.txt, which every audit
+fetches anyway, for the <code>schemamap:</code> lines the specification uses to advertise a site&rsquo;s structured-data feeds. The rules
+follow the <a href="https://github.com/nlweb-ai/website/blob/main/NLWEBSPEC.md" rel="nofollow noopener">NLWeb specification (v0.55)</a> and
+Microsoft&rsquo;s reference code.</p>
 <p class="lede"><b>What this misses.</b> NLWeb on a separate host, such as <code>ask.example.com</code>, or an endpoint that needs a key,
 can&rsquo;t be found from outside: NLWeb has no standard way to announce itself. So these numbers are a floor. NLWeb is reported here, not
 scored, so it never changes a site&rsquo;s score. The data is in the <a href="/data/summary.json">Index summary</a> (<code>nlweb</code>,

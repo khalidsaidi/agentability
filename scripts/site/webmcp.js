@@ -61,7 +61,7 @@
             failed.forEach(function (c) {
               lines.push('- ' + c.title + ' (-' + (c.maxPoints - c.points) + '): ' + plain(c.fix).slice(0, 220));
             });
-            if (d.nlweb) lines.push('NLWeb: ' + (d.nlweb.detected ? 'yes, at ' + d.nlweb.endpoint : 'not found') + ' (reported, not scored).');
+            if (d.nlweb) lines.push('NLWeb: ' + (d.nlweb.detected ? 'yes' + (d.nlweb.endpoint ? ', at ' + d.nlweb.endpoint : '') + (d.nlweb.schemamaps ? ', Schema Map in robots.txt' : '') : 'not found') + ' (reported, not scored).');
             lines.push('Full result: ' + SITE + '/?check=' + encodeURIComponent(d.domain));
             return clip(lines.join('\n'));
           });

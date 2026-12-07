@@ -56,6 +56,8 @@ export type SiteEvaluation = {
   platform?: "Shopify" | "WooCommerce" | "BigCommerce" | "Salesforce" | "Wix" | "Squarespace" | "Magento";
   // Where NLWeb answered, when it did: the MCP endpoint and the tools it lists.
   nlwebEndpoint?: { url: string; tools: string[] };
+  // Schema Maps the site advertises with robots.txt "schemamap:" lines (NLWeb's discovery mechanism).
+  nlwebSchemamaps?: string[];
   error?: string;
   // Set by the runner when a transiently unreachable domain reuses its last
   // successful audit instead of dropping off the index.
@@ -292,7 +294,8 @@ function gradeFor(score: number, posture: string): string {
 }
 
 // ---------- NLWeb ----------
-// NLWeb (https://github.com/nlweb-ai/NLWeb) serves /ask and /mcp; Wix serves it at /_api/nlweb/mcp.
+// NLWeb (spec v0.55: github.com/nlweb-ai/website NLWEBSPEC.md; nlweb.ai's own TLS certificate is broken)
+// serves POST /ask and, bound to MCP, the tools "ask" and "await". Wix serves it at /_api/nlweb/mcp.
 // We only ever send MCP `tools/list`: the reference server answers it from a fixed list, with no
 // LLM or vector search. A real /ask query can spend the site's LLM money, so we never send one.
 // At most two POSTs. A hit needs JSON-RPC that names NLWeb's tools, so a site that answers every
@@ -300,9 +303,9 @@ function gradeFor(score: number, posture: string): string {
 const NLWEB_PROBES: Array<{ path: string; isNlweb: (tools: string[]) => boolean }> = [
   // Wix: the path itself is NLWeb's; its tools/list returns "ask".
   { path: "/_api/nlweb/mcp", isNlweb: (t) => t.includes("ask") },
-  // Reference server: "ask" plus its "list_sites" or "who" tools, so an unrelated MCP server
-  // that happens to have an "ask" tool does not count.
-  { path: "/mcp", isNlweb: (t) => t.includes("ask") && (t.includes("list_sites") || t.includes("who")) },
+  // "ask" plus the spec's "await" (Appendix A) or the reference server's "list_sites"/"who", so an
+  // unrelated MCP server that happens to have an "ask" tool does not count.
+  { path: "/mcp", isNlweb: (t) => t.includes("ask") && (t.includes("await") || t.includes("list_sites") || t.includes("who")) },
 ];
 
 export function parseMcpToolNames(body: string): string[] | null {
@@ -352,6 +355,17 @@ async function postJson(url: string, body: unknown): Promise<{ status: number; t
   } finally {
     clearTimeout(timer);
   }
+}
+
+// The spec's discovery mechanism: robots.txt "schemamap: <absolute URL>" lines, case-insensitive,
+// pointing at Schema Maps (indexes of the site's structured-data feeds). Free: robots.txt is fetched anyway.
+export function nlwebSchemamaps(robotsTxt: string): string[] {
+  const out: string[] = [];
+  for (const line of robotsTxt.split(/\r?\n/)) {
+    const m = /^\s*schemamap\s*:\s*(\S+)/i.exec(line);
+    if (m && /^https?:\/\//i.test(m[1])) out.push(m[1]);
+  }
+  return [...new Set(out)].slice(0, 10);
 }
 
 export async function detectNlweb(origin: string): Promise<{ url: string; tools: string[] } | null> {
@@ -920,6 +934,7 @@ export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
     const score = Math.min(100, checks.reduce((acc, c) => acc + c.points, 0));
     const paradox = llmsTxt && blocked.length >= 2;
     const nlweb = await nlwebProbe;
+    const schemamaps = robotsReadable ? nlwebSchemamaps(robots.text) : [];
 
     return {
       domain,
@@ -933,9 +948,10 @@ export async function evaluateSite(domain: string): Promise<SiteEvaluation> {
       checks,
       robots: policies,
       robotsReadable,
-      signals: { llmsTxt, mcp, openapi, ucp: Boolean(ucp), nlweb: Boolean(nlweb), structuredData, sitemap, parseableText: parseable },
+      signals: { llmsTxt, mcp, openapi, ucp: Boolean(ucp), nlweb: Boolean(nlweb) || schemamaps.length > 0, structuredData, sitemap, parseableText: parseable },
       ...(platform ? { platform } : {}),
       ...(nlweb ? { nlwebEndpoint: nlweb } : {}),
+      ...(schemamaps.length ? { nlwebSchemamaps: schemamaps } : {}),
     };
   } catch (error: any) {
     return {

@@ -32,7 +32,7 @@ const CACHE_HOURS = 24;
 // Bump whenever the shape of a result changes, so a cached result from older
 // code is recomputed instead of served without the new fields. Version 1 had no
 // fixes and no comparison with the Index.
-const CACHE_VERSION = 3; // 3: results carry nlweb
+const CACHE_VERSION = 4; // 4: nlweb also reads robots.txt schemamap (spec v0.55)
 const CHECK_TIMEOUT_MS = 45_000;
 // Firestore deletes counters and cached results after this (TTL on expiresAt).
 const KEEP_DAYS = 2;
@@ -96,8 +96,12 @@ function publicShape(r: Awaited<ReturnType<typeof evaluateSite>>) {
     robotsReadable: r.robotsReadable ?? null,
     checks,
     // NLWeb (Microsoft's natural-language protocol for sites): reported, not scored.
-    nlweb: r.nlwebEndpoint
-      ? { detected: true, endpoint: r.nlwebEndpoint.url, tools: r.nlwebEndpoint.tools }
+    nlweb: r.nlwebEndpoint || r.nlwebSchemamaps?.length
+      ? {
+          detected: true,
+          ...(r.nlwebEndpoint ? { endpoint: r.nlwebEndpoint.url, tools: r.nlwebEndpoint.tools } : {}),
+          ...(r.nlwebSchemamaps?.length ? { schemamaps: r.nlwebSchemamaps } : {}),
+        }
       : { detected: false },
     fixPrompt: fixPrompt(r.domain, toFix),
   };

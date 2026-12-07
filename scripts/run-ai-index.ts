@@ -133,6 +133,7 @@ async function main() {
       // Reported, never scored. false for a carried-forward audit from before NLWeb was checked.
       nlweb: Boolean(r.signals.nlweb),
       ...(r.nlwebEndpoint ? { nlwebEndpoint: r.nlwebEndpoint.url, nlwebTools: r.nlwebEndpoint.tools } : {}),
+      ...(r.nlwebSchemamaps?.length ? { nlwebSchemamaps: r.nlwebSchemamaps } : {}),
       ...(r.platform ? { platform: r.platform } : {}),
     }));
 

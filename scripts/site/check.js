@@ -95,7 +95,10 @@
       var nl = el('p', 'chk-cmp');
       nl.appendChild(el('b', null, 'NLWeb: '));
       if (data.nlweb.detected) {
-        nl.appendChild(document.createTextNode('yes, at ' + data.nlweb.endpoint + ' (tools: ' + (data.nlweb.tools || []).join(', ') + '). '));
+        var parts = [];
+        if (data.nlweb.endpoint) parts.push('serves it at ' + data.nlweb.endpoint + ' (tools: ' + (data.nlweb.tools || []).join(', ') + ')');
+        if (data.nlweb.schemamaps) parts.push('advertises a Schema Map in robots.txt: ' + data.nlweb.schemamaps.join(', '));
+        nl.appendChild(document.createTextNode('yes, ' + parts.join('; and ') + '. '));
       } else {
         nl.appendChild(document.createTextNode('not found. '));
       }

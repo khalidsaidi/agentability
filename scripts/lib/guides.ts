@@ -387,7 +387,8 @@ and a concrete fix.</div>`,
     slug: "microsoft-ai-readiness-checklist",
     title: "AI Visibility & AI Readiness: Microsoft's Checklist for Your Website",
     description:
-      "Microsoft's AI Maturity Framework, for the website half: IndexNow, Clarity AI visibility, structured content, UCP and Copilot Checkout, plus NLWeb and Bing's AI Performance report. Which ones a free AI readiness check can verify from outside, and which only you can see.",
+      // At most 160 characters: Bing Webmaster Tools flags longer meta descriptions as an error.
+      "Microsoft's AI readiness checklist for websites: IndexNow, Clarity AI visibility, structured data, UCP, NLWeb. What a free check can verify, and what only you can.",
     updated: "2026-12-07",
     body: (ctx) => `
 <p class="lede">Microsoft Advertising&rsquo;s <a href="https://about.ads.microsoft.com/en/resources/discover/insights/ai-maturity-framework" rel="nofollow noopener">AI
@@ -422,8 +423,8 @@ looks for it</b>, without ever asking it a real question, and reports it without
 sites serve NLWeb</a>.</p>
 <p class="lede"><b>Bing&rsquo;s AI Performance report.</b> In Bing Webmaster Tools, it shows how often Microsoft Copilot and Bing&rsquo;s AI
 answers cite your pages, and the searches behind those citations. It is the closest thing to first-party AI visibility data from a search
-engine. <b>Only you can see it</b>: it is in your own Bing Webmaster account. Ours showed zero Copilot citations for agentability.org over
-six months, which is exactly why it is worth opening.</p>
+engine. <b>Only you can see it</b>: it is in your own Bing Webmaster account. The report only starts once you add your site: ours began on
+28 November 2026 and showed no Copilot citations in its first ten days, so add your site early.</p>
 
 <h2>What the framework leaves out</h2>
 <p class="lede">Being cited starts with being readable. None of the items above helps if an AI agent can&rsquo;t fetch your page. That is

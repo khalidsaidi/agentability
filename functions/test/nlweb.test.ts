@@ -1,7 +1,7 @@
 // Run: npx tsx test/nlweb.test.ts  (from functions/). Exits non-zero on any miss.
 // NLWeb detection: only MCP tools/list is ever sent, and only JSON-RPC that names NLWeb's tools counts.
 
-import { configureFetch, detectNlweb, parseMcpToolNames } from "../../scripts/lib/evaluate-site";
+import { configureFetch, detectNlweb, nlwebSchemamaps, parseMcpToolNames } from "../../scripts/lib/evaluate-site";
 
 let failed = 0;
 const ok = (name: string, pass: boolean, extra = "") => {
@@ -33,6 +33,11 @@ async function main() {
   ok("HTML is not tools", parseMcpToolNames("<!doctype html><p>hi") === null);
   ok("JSON-RPC error is not tools", parseMcpToolNames('{"jsonrpc":"2.0","id":1,"error":{"code":-32601}}') === null);
 
+  console.log("nlwebSchemamaps (robots.txt discovery, spec)");
+  ok("reads schemamap lines, any case", JSON.stringify(nlwebSchemamaps("User-agent: *\nSitemap: https://e.com/s.xml\nschemamap: https://e.com/schemamap.xml\nSchemaMap: https://e.com/b.xml")) === '["https://e.com/schemamap.xml","https://e.com/b.xml"]');
+  ok("ignores a relative URL", nlwebSchemamaps("schemamap: /schemamap.xml").length === 0);
+  ok("none in an ordinary robots.txt", nlwebSchemamaps("User-agent: *\nDisallow: /x\nSitemap: https://e.com/s.xml").length === 0);
+
   console.log("detectNlweb");
   serve({ "/_api/nlweb/mcp": json(tools("ask")) });
   let r = await detectNlweb("https://wix-site.example");
@@ -41,6 +46,10 @@ async function main() {
   serve({ "/mcp": json(tools("ask", "list_sites", "who")) });
   r = await detectNlweb("https://ref.example");
   ok("reference server at /mcp", r?.url === "https://ref.example/mcp");
+
+  serve({ "/mcp": json(tools("ask", "await")) });
+  r = await detectNlweb("https://spec.example");
+  ok("spec v0.55 server (ask + await) at /mcp", r?.url === "https://spec.example/mcp");
 
   serve({ "/mcp": json(tools("ask")) });
   ok("an unrelated MCP server with only an ask tool is not NLWeb", (await detectNlweb("https://other.example")) === null);
