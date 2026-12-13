@@ -15,6 +15,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 export { pushSubscription, watchPublishedUpdates, notifyPublishedUpdate } from "./push";
+export { hit } from "./hits";
 
 initializeApp();
 const db = getFirestore();

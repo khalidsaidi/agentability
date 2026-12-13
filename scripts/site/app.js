@@ -19,7 +19,8 @@
   document.querySelectorAll('[data-analytics]').forEach((button) => {
     button.disabled = false;
     const render = () => {
-      const enabled = localStorage.getItem('agentability-analytics') === 'on';
+      // On unless turned off here.
+      const enabled = localStorage.getItem('agentability-analytics') !== 'off';
       button.setAttribute('aria-pressed', String(enabled));
       button.textContent = enabled ? 'Analytics on' : 'Analytics off';
     };

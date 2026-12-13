@@ -52,24 +52,46 @@
     "headers": [
       {
         "source": "/sw.js",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       },
       {
         "source": "/manifest.webmanifest",
         "headers": [
-          { "key": "Content-Type", "value": "application/manifest+json" },
-          { "key": "Cache-Control", "value": "no-cache" }
+          {
+            "key": "Content-Type",
+            "value": "application/manifest+json"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
         ]
       },
       {
         "source": "/_app/push-feed.json",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       },
       {
         "source": "/.well-known/assetlinks.json",
         "headers": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Cache-Control", "value": "public, max-age=300" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          }
         ]
       },
       {
@@ -171,10 +193,23 @@
       }
     ],
     "rewrites": [
-      { "source": "/offline.html", "destination": "/_app/offline.html" },
+      {
+        "source": "/offline.html",
+        "destination": "/_app/offline.html"
+      },
       {
         "source": "/api/push",
-        "function": { "functionId": "pushSubscription", "region": "us-central1" }
+        "function": {
+          "functionId": "pushSubscription",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/hit",
+        "function": {
+          "functionId": "hit",
+          "region": "us-central1"
+        }
       },
       {
         "source": "/api/check",

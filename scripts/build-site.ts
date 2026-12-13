@@ -63,7 +63,7 @@ const SITE = "https://agentability.org";
 const ISSUE_NEW = "https://github.com/khalidsaidi/agentability/issues/new?template=audit-request.yml";
 const INDEXNOW_KEY = "4e1abda486c0a02493e7b6520d2ae99b";
 // Bump when evergreen copy (methodology, docs, support, privacy) changes; it feeds sitemap lastmod.
-const SITE_CONTENT_UPDATED = "2026-12-07";
+const SITE_CONTENT_UPDATED = "2026-12-13";
 // A daily feed that carries every episode ever grows without bound and readers
 // re-download it on every poll. Thirty is roughly a month of the show.
 const FEED_ITEMS = 30;
@@ -178,8 +178,18 @@ var ag = p === '/' ? 'home'
   : p.indexOf('/ai-index') === 0 ? 'index'
   : 'other';
 window.__agPageType = ag;
+// Our own cookieless counter (functions/src/hits.ts): path and referring site only, no ID.
 try {
-  if (localStorage.getItem('agentability-analytics') === 'on') {
+  var hit = JSON.stringify({ p: location.pathname, r: document.referrer });
+  if (!(navigator.sendBeacon && navigator.sendBeacon('/api/hit', hit))) {
+    fetch('/api/hit', { method: 'POST', body: hit, keepalive: true }).catch(function () {});
+  }
+} catch (e) {}
+// Google Analytics is on unless the visitor turned it off in Settings.
+var analyticsOff = false;
+try { analyticsOff = localStorage.getItem('agentability-analytics') === 'off'; } catch (e) {}
+try {
+  if (!analyticsOff) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
@@ -2200,7 +2210,10 @@ is the front door; there is no ticket system because there is no company, just a
 <p class="lede">Agentability has no sign-in, accounts or ads. Google Firebase Hosting serves public pages over HTTPS and receives technical request information such as your network address. Google Fonts receives technical request information when it supplies the site&rsquo;s fonts. Your device can keep up to 40 pages you opened for offline reading. You can remove them by clearing this site&rsquo;s data in the browser.</p>
 <p class="lede">If you request an instant check from the site, API, CLI or MCP server, our Google Cloud Functions fetch public pages for the domain you entered. Cloud Firestore keeps the domain and its result so later requests can reuse it, and stores request counts keyed to a daily hash of your network address to limit abuse. Those records expire after two days and Firestore then deletes them. Google Cloud keeps operational request and error logs for 30 days. Instant checks do not add domains to the public Index. To request an Index correction or removal, <a href="https://github.com/khalidsaidi/agentability/issues">open an issue</a>.</p>
 <h2>Analytics</h2>
-<p class="lede">Analytics is off unless you choose to enable it in <a href="/settings/">Settings</a>. If enabled, Google Analytics uses first-party cookies and receives device or browser information, approximate location, page views and interactions, such as opening a transcript or using the Index search. Agentability uses this to understand how people use the service. Advertising personalisation is disabled. You can turn analytics off in Settings, which stops future reports and removes its cookies from this browser. Google Analytics retains event data for 14 months and resets the 14-month user data retention period after new activity. Aggregated reports follow Google&rsquo;s separate retention rules.</p>
+<p class="lede">Analytics is on by default, and you can turn it off in <a href="/settings/">Settings</a>. Google Analytics uses first-party cookies and receives device or browser information, approximate location, page views and interactions, such as opening a transcript or using the Index search. Agentability uses this to understand how people use the service. Advertising personalisation is disabled. You can turn analytics off in Settings, which stops future reports and removes its cookies from this browser. Google Analytics retains event data for 14 months and resets the 14-month user data retention period after new activity. Aggregated reports follow Google&rsquo;s separate retention rules.</p>
+<p class="lede"><b>Visit counter.</b> Separately, every page tells our own Google Cloud Function which page was opened and which website
+linked to it, if any. We keep only daily totals per page and per referring website, with no cookies, no network address, no device
+details and no identifier, so nothing in it can be traced to you.</p>
 <h2>Notifications</h2>
 <p class="lede">When you enable a notification topic, Cloud Firestore keeps the browser push endpoint, encryption keys for delivering messages, a hashed subscription-management token, and your chosen topics. Your browser&rsquo;s push service, such as Google Firebase Cloud Messaging, transfers updates to your device. Notifications continue until you turn the topics off or your endpoint expires. Turning all topics off in <a href="/settings/">Settings</a> removes the subscription from our database. We also remove endpoints confirmed expired by the push service.</p>
 <h2 id="delete-data">Request data deletion</h2>
@@ -2214,7 +2227,7 @@ is the front door; there is no ticket system because there is no company, just a
 ${notificationControls(["fieldtest", "index"])}
 <h2>Analytics</h2>
 <p class="lede">Share usage statistics to help improve Agentability.</p>
-<div class="app-settings"><button type="button" data-analytics aria-pressed="false" disabled>Analytics off</button></div>
+<div class="app-settings"><button type="button" data-analytics aria-pressed="true" disabled>Analytics on</button></div>
 <p class="lede"><a href="/privacy/">Privacy policy</a></p>`;
   const termsBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Terms</p>
