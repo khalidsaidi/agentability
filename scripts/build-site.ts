@@ -393,6 +393,7 @@ try {
   .cta { margin-top: 30px; padding: 18px 20px; border: 1px dashed #3a3d4d; border-radius: 16px; font-size: .93rem; color: var(--dim); }
   .cta b { color: var(--ink); }
   .foot { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: .8rem; color: #6d7080; }
+  html.app-shell-ios [data-hide-in-ios-app] { display: none !important; }
   .app-settings { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; color: var(--dim); }
   .app-settings button { padding: .45rem .7rem; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
   .app-settings button[aria-pressed="true"] { border-color: var(--win); }
@@ -2204,8 +2205,8 @@ is the front door; there is no ticket system because there is no company, just a
   const privacyBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Privacy</p>
 <h1>Privacy policy</h1>
-<p class="meta">Last updated December 4, 2026</p>
-<p class="lede">Khalid Saidi operates Agentability, an open-source project available on the web and on Android. For privacy questions or deletion requests, email <a href="mailto:khalidsaidi66@gmail.com">khalidsaidi66@gmail.com</a>. You can also open a <a href="https://github.com/khalidsaidi/agentability/issues">GitHub issue</a> for public project questions.</p>
+<p class="meta">Last updated December 15, 2026</p>
+<p class="lede">Khalid Saidi operates Agentability, an open-source project available on the web<span data-hide-in-ios-app>, on Android</span> and on iOS. For privacy questions or deletion requests, email <a href="mailto:khalidsaidi66@gmail.com">khalidsaidi66@gmail.com</a>. You can also open a <a href="https://github.com/khalidsaidi/agentability/issues">GitHub issue</a> for public project questions.</p>
 <h2>Browsing and checks</h2>
 <p class="lede">Agentability has no sign-in, accounts or ads. Google Firebase Hosting serves public pages over HTTPS and receives technical request information such as your network address. Google Fonts receives technical request information when it supplies the site&rsquo;s fonts. Your device can keep up to 40 pages you opened for offline reading. You can remove them by clearing this site&rsquo;s data in the browser.</p>
 <p class="lede">If you request an instant check from the site, API, CLI or MCP server, our Google Cloud Functions fetch public pages for the domain you entered. Cloud Firestore keeps the domain and its result so later requests can reuse it, and stores request counts keyed to a daily hash of your network address to limit abuse. Those records expire after two days and Firestore then deletes them. Google Cloud keeps operational request and error logs for 30 days. Instant checks do not add domains to the public Index. To request an Index correction or removal, <a href="https://github.com/khalidsaidi/agentability/issues">open an issue</a>.</p>
@@ -2216,6 +2217,7 @@ linked to it, if any. We keep only daily totals per page and per referring websi
 details and no identifier, so nothing in it can be traced to you.</p>
 <h2>Notifications</h2>
 <p class="lede">When you enable a notification topic, Cloud Firestore keeps the browser push endpoint, encryption keys for delivering messages, a hashed subscription-management token, and your chosen topics. Your browser&rsquo;s push service, such as Google Firebase Cloud Messaging, transfers updates to your device. Notifications continue until you turn the topics off or your endpoint expires. Turning all topics off in <a href="/settings/">Settings</a> removes the subscription from our database. We also remove endpoints confirmed expired by the push service.</p>
+<p class="lede">In the iOS app, enabling a topic stores the Apple Push Notification service device token for your device in place of a browser endpoint, with the same hashed management token and topics. Apple delivers the updates to your device. Turning all topics off in the app&rsquo;s Settings deletes the device token from our database, and we also delete tokens Apple reports as no longer registered.</p>
 <h2 id="delete-data">Request data deletion</h2>
 <p class="lede">To ask us to remove data we can identify, email <a href="mailto:khalidsaidi66@gmail.com">khalidsaidi66@gmail.com</a> with the type of data, such as analytics or notification preferences, and when you used the service. We may ask for information to locate the record. You can remove a notification subscription yourself by turning off all topics in <a href="/settings/">Settings</a>. Agentability does not maintain account records.</p>
 <h2>Children</h2>
@@ -2232,7 +2234,7 @@ ${notificationControls(["fieldtest", "index"])}
   const termsBody = `
 <p class="eyebrow"><a href="/" style="text-decoration:none;color:inherit">Agentability</a> · Terms</p>
 <h1>Terms of use</h1>
-<p class="lede">Agentability is a free, open-source project for ages 13 and older. These terms cover the website, Android app, the instant check, the API
+<p class="lede">Agentability is a free, open-source project for ages 13 and older. These terms cover the website, <span data-hide-in-ios-app>Android app, </span>iOS app, the instant check, the API
 (<code>/api/check</code>), the command-line tool (<code>npx agentability</code>) and the MCP server (<code>/mcp</code>).</p>
 <p class="lede"><b>What you get.</b> Automated checks of public websites, the weekly AI-Readiness Index, and the daily Field
 Test. Everything is provided as is, without warranty of any kind. Scores come from automated checks, can be wrong, and are
@@ -2488,6 +2490,9 @@ ${episodes
   // Agentability shipped both on 16 January 2026; the August rebuild dropped them.
   await fsp.mkdir(path.join(OUT, ".well-known/mcp"), { recursive: true });
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/assetlinks.json"), path.join(OUT, ".well-known/assetlinks.json"));
+  // Universal links for the iOS app. The file names the Apple Team ID, so it is published once it exists.
+  const appleAppSiteAssociation = path.join(REPO_ROOT, "scripts/site/apple-app-site-association");
+  if (fs.existsSync(appleAppSiteAssociation)) await fsp.copyFile(appleAppSiteAssociation, path.join(OUT, ".well-known/apple-app-site-association"));
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/mcp-server-card.json"), path.join(OUT, ".well-known/mcp/server-card.json"));
   await fsp.copyFile(path.join(REPO_ROOT, "scripts/site/openapi.json"), path.join(OUT, "openapi.json"));
   // Proves to the official MCP Registry that whoever publishes org.agentability/* controls this domain.

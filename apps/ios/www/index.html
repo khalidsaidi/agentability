@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Agentability</title>
+<style>
+  :root { --bg: #0F1014; --fg: #ffffff; --muted: rgba(255,255,255,.72); --accent: #ffffff; --on-accent: #111111; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  main { max-width: 340px; }
+  img { width: 88px; height: 88px; border-radius: 20px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 20px 0 8px; font-weight: 700; }
+  p { margin: 0 0 24px; color: var(--muted); }
+  button {
+    appearance: none; -webkit-appearance: none; border: 0; border-radius: 14px;
+    min-height: 50px; padding: 0 28px; width: 100%;
+    background: var(--accent); color: var(--on-accent);
+    font: inherit; font-weight: 600;
+  }
+  button:active { opacity: .75; }
+  button[disabled] { opacity: .6; }
+  #status { margin: 14px 0 0; min-height: 1.45em; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="">
+  <h1>You're offline</h1>
+  <p>Agentability needs an internet connection. Check Wi&#8209;Fi or mobile data, then try again.</p>
+  <button id="retry" type="button">Try again</button>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+(function () {
+  var START = "https://agentability.org/?source=ios";
+  var button = document.getElementById('retry');
+  var status = document.getElementById('status');
+  var busy = false;
+  function haptic(type) {
+    try { window.Capacitor.nativePromise('Haptics', 'notification', { type: type }).catch(function () {}); } catch (e) {}
+  }
+  function attempt(manual) {
+    if (busy) return;
+    busy = true;
+    button.disabled = true;
+    status.textContent = 'Connecting…';
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 8000);
+    // A no-cors probe only succeeds when the site is actually reachable.
+    fetch(START, { mode: 'no-cors', cache: 'no-store', signal: controller.signal }).then(function () {
+      clearTimeout(timer);
+      location.replace(START);
+    }).catch(function () {
+      clearTimeout(timer);
+      busy = false;
+      button.disabled = false;
+      status.textContent = manual ? 'Still no connection.' : '';
+      if (manual) haptic('ERROR');
+    });
+  }
+  button.addEventListener('click', function () { attempt(true); });
+  window.addEventListener('online', function () { attempt(false); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) attempt(false); });
+})();
+</script>
+</body>
+</html>
