@@ -68,6 +68,9 @@ account needed, all tools read-only. Listed in the official MCP Registry as
 | `lookup_index` | Returns a site's score, grade, rank and AI-crawler posture from the weekly Index, with a link to its public report. |
 | `get_findings` | Returns the Index's headline numbers: sites audited, the share that block an agent at the door or in robots.txt, the average score. |
 
+For GitHub Copilot there is a plugin, [`plugins/agentability-copilot`](plugins/agentability-copilot/), whose skill fixes a failing site in its own repository:
+it measures with `check_site`, repairs each failed check where the framework serves it, and verifies the local build before deploy.
+
 ## Architecture: ~$0/month, no servers
 
 - `scripts/lib/evaluate-site.ts` — the Index evaluator (~300 lines, zero runtime deps)
