@@ -39,18 +39,34 @@ Use it inside your AI assistant: [ChatGPT plugin](https://chatgpt.com/plugins/pl
 | Check | Convention | Points |
 |---|---|---|
 | A1 | `llms.txt` present and substantive (llmstxt.org) | 15 |
-| A2 | robots.txt policy toward GPTBot, ClaudeBot, Claude-User, PerplexityBot, Google-Extended, CCBot | 15 |
+| A2 | robots.txt policy toward GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot, Claude-User, ChatGPT-User, Perplexity-User | 15 |
 | A3 | Homepage readable from a plain fetch (no JS wall / bot challenge) | 25 |
-| A4 | Valid schema.org JSON-LD | 15 |
-| A5 | Sitemap discoverable | 10 |
-| A6 | Pricing / support / docs / legal reachable from the homepage | 20 |
-| B1 | MCP server advertised (`/.well-known/mcp.json`) | +5 bonus |
-| B2 | OpenAPI document published | +5 bonus |
+| A4 | Valid JSON-LD on the homepage (schema.org structured data) | 15 |
+| A5 | Sitemap named in robots.txt or served at `/sitemap.xml` | 10 |
+| A6 | Pricing / support / docs / legal reachable from the homepage (5 each) | 20 |
+| B1 | MCP server advertised: a server card at `/.well-known/mcp/server-card.json` or `/.well-known/mcp.json`, or a dedicated `mcp.` host named in `llms.txt` that answers | +5 bonus |
+| B2 | OpenAPI document published at `/.well-known/openapi.json` or `/openapi.json` | +5 bonus |
+| B3 | UCP commerce profile published at `/.well-known/ucp` or `/.well-known/ucp.json` | +5 bonus |
 
-Sites that block essentially all AI crawlers are labeled **“Closed by policy”** —
-refusing agents is a stance, and we report it as one. Sites that publish
-`llms.txt` *while blocking AI crawlers* get the **paradox** flag. Weekly history
+The total is capped at 100.
+
+Sites whose robots.txt blocks at least two-thirds of those AI crawlers and
+fetchers are labeled **“Closed by policy”** — refusing agents is a stance, and
+we report it as one. Sites that publish `llms.txt` *while blocking two or more
+of them* get the **paradox** flag. Weekly history
 in `data/index/history/` is an adoption time series for the agentic web.
+
+## MCP server
+
+`https://agentability.org/mcp` — Streamable HTTP (stateless, JSON-RPC over POST), no key or
+account needed, all tools read-only. Listed in the official MCP Registry as
+`org.agentability/agentability`.
+
+| Tool | What it does |
+|---|---|
+| `check_site` | Runs a live check of a public website and returns a 0-100 score and each check's result. Cached for 24 hours; 10 checks per hour per client. |
+| `lookup_index` | Returns a site's score, grade, rank and AI-crawler posture from the weekly Index, with a link to its public report. |
+| `get_findings` | Returns the Index's headline numbers: sites audited, the share that block an agent at the door or in robots.txt, the average score. |
 
 ## Architecture: ~$0/month, no servers
 
