@@ -227,7 +227,7 @@ function buildMcpServer(ip: string): McpServer {
     {
       name: "org.agentability/agentability",
       title: "Agentability",
-      version: "1.0.0",
+      version: "1.0.1",
       websiteUrl: "https://agentability.org/",
       icons: [{ src: "https://agentability.org/icon-512.png", mimeType: "image/png", sizes: ["512x512"] }],
     },
