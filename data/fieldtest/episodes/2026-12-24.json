@@ -1,0 +1,2515 @@
+{
+ "date": "2026-12-24",
+ "generatedAt": "2026-12-24T19:42:56.404Z",
+ "model": "deepseek-flash",
+ "producedBy": "producer",
+ "producerModel": "deepseek-v4-pro",
+ "stats": {
+  "tasks": 10,
+  "completed": 8,
+  "partial": 2,
+  "failed": 0,
+  "wallsHit": 7,
+  "pageVisits": 152,
+  "domainsVisited": 48,
+  "inputTokens": 390361,
+  "outputTokens": 55169,
+  "costUsd": 0.08,
+  "costSource": "balance",
+  "costEstimateUsd": 0.12
+ },
+ "runs": [
+  {
+   "taskId": "ford-suv-toxic-fumes-recall",
+   "kind": "find",
+   "title": "Ford's recalled-SUV 'seek medical help' warning",
+   "prompt": "Ford has reportedly advised drivers of certain recalled SUVs to seek medical help if they feel faint, over toxic fumes. Find which Ford models are affected, what the defect/fumes issue actually is, how many vehicles are involved, and what Ford is telling owners to do. The official Ford recall page is at https://www.ford.com/support/recalls/ — but note that the NHTSA recall lookup (nhtsa.gov/recalls) may block automated readers, so try Ford's own support pages and reputable news sources as well. Report the specific models, the nature of the fumes problem, and Ford's exact advice to owners.",
+   "startUrls": [
+    "https://www.ford.com/support/recalls/",
+    "https://www.ford.com/support/",
+    "https://www.consumerreports.org/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "Ford's campaign (recall 26S8 / NHTSA 26V782) covers 704,152 SUVs: 2020–2022 Ford Escape and 2021–2024 Ford Bronco Sport. The defect is a crack in the catalytic converter inlet cone caused by thermomechanical fatigue, which lets untreated exhaust — including carbon monoxide — enter the passenger compartment through the HVAC system, typically while the vehicle is idling; two deaths have been potentially linked to the fumes. The remedy is a free dealer software update (with hardware parts as needed), and Ford's notice to owners is to avoid prolonged idling and, per the widely reported guidance, to seek medical attention if they feel faint or experience symptoms such as headache, dizziness or nausea (Ford/NHTSA also later clarified the leak isn't limited to idling, so symptoms while driving count too). Owners should contact their Ford dealer or check their VIN at ford.com/support/recalls for the fix.",
+   "chosenSite": "freep.com (detroit free press)",
+   "obstacles": [
+    "nhtsa.gov/recalls returned HTTP 403 Access Denied (bot wall), as warned",
+    "ford.com/support/recalls and /support redirected to generic marketing pages with no recall detail",
+    "DuckDuckGo returned HTTP 202 bot response; Bing web/news and Google News RSS queries returned only generic or empty results",
+    "MSN mirror of the WSJ story rendered no readable text (JS-only)",
+    "consumerreports.org car-recalls URL 404'd and its site search returned no usable results",
+    "Google News article redirect links don't resolve without JavaScript"
+   ],
+   "sources": [
+    "https://www.freep.com/story/cars/recalls/2026/12/03/ford-recall-bronco-escape-toxic-fumes/93068730007/"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start with Ford's official recall page to see what's listed.",
+     "url": "https://www.ford.com/support/recalls/",
+     "finalUrl": "https://www.ford.com/support/recalls-details/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford Home Page",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.ford.com/support/",
+     "finalUrl": "https://www.ford.com/support/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford Home Page",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 3,
+     "narration": "Ford's recall pages just returned marketing boilerplate. Let me search for the news coverage instead.",
+     "url": "https://html.duckduckgo.com/html/?q=Ford+recall+SUVs+toxic+fumes+feel+faint+seek+medical+help",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=Ford+recall+SUVs+toxic+fumes+feel+faint+seek+medical+help",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.consumerreports.org/car-recalls-defects/",
+     "finalUrl": "https://www.consumerreports.org/car-recalls-defects/",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "ConsumerReports.org - Page not found error - Consumer Reports",
+     "note": "read ~630 chars, 30 links"
+    },
+    {
+     "step": 5,
+     "narration": "DuckDuckGo blocked me. Let me try Bing and NHTSA directly.",
+     "url": "https://www.bing.com/search?q=Ford+recall+SUVs+toxic+fumes+owners+advised+seek+medical+attention+if+they+feel+faint",
+     "finalUrl": "https://www.bing.com/search?q=Ford+recall+SUVs+toxic+fumes+owners+advised+seek+medical+attention+if+they+feel+faint",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recall SUVs toxic fumes owners advised seek medical attention if they feel faint - Search",
+     "note": "read ~2525 chars, 3 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.nhtsa.gov/recalls",
+     "finalUrl": "https://www.nhtsa.gov/recalls",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Access Denied",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 7,
+     "narration": "Bing's web results were generic; NHTSA is blocked as warned. Let me try news-specific searches.",
+     "url": "https://news.google.com/rss/search?q=Ford+recall+SUVs+fumes+faint+medical+attention",
+     "finalUrl": "https://news.google.com/rss/search?q=Ford+recall+SUVs+fumes+faint+medical+attention&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Ford recall SUVs fumes faint medical attention\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://www.bing.com/news/search?q=Ford+recall+toxic+fumes+feel+faint",
+     "finalUrl": "https://www.bing.com/news/search?q=Ford+recall+toxic+fumes+feel+faint",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recall toxic fumes feel faint - Search News",
+     "note": "read ~1674 chars, 13 links"
+    },
+    {
+     "step": 9,
+     "narration": "Found it: a ~704,000-vehicle Escape/Bronco Sport recall over carbon monoxide. Let me read the detailed coverage.",
+     "url": "https://www.freep.com/story/cars/recalls/2026/12/03/ford-recall-bronco-escape-toxic-fumes/93068730007/",
+     "finalUrl": "https://www.freep.com/story/cars/recalls/2026/12/03/ford-recall-bronco-escape-toxic-fumes/93068730007/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recalls 700,000 SUVs over toxic fume risk",
+     "note": "read ~4365 chars, 13 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://www.msn.com/en-us/news/other/ford-advises-drivers-of-recalled-suvs-to-seek-medical-help-if-feeling-faint/ar-AA2khX8o?ocid=BingNewsVerp",
+     "finalUrl": "https://www.msn.com/en-us/news/other/ford-advises-drivers-of-recalled-suvs-to-seek-medical-help-if-feeling-faint/ar-AA2khX8o?ocid=BingNewsVerp",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "MSN",
+     "note": "read ~3 chars, 0 links"
+    },
+    {
+     "step": 11,
+     "narration": "Good detail from the Free Press. Now I need Ford's revised advice about feeling faint (the later \"while driving\" update).",
+     "url": "https://news.google.com/rss/search?q=Ford+recall+26S8+carbon+monoxide+Bronco+Sport+Escape+seek+medical+attention+driving",
+     "finalUrl": "https://news.google.com/rss/search?q=Ford+recall+26S8+carbon+monoxide+Bronco+Sport+Escape+seek+medical+attention+driving&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Ford recall 26S8 carbon monoxide Bronco Sport Escape seek medical attention driving\" - Google News",
+     "note": "read ~855 chars, 0 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOelU0ajJLSTN5dGVLMEt6MWd1RlhKTDNsTzFPdm0zZWx4YjRrM2FJLW1YOG1WZHByNFNfYkFNRlpWM0xqWmVlT0FQTVMyeXhuOE5jNTNBNVlHN2VGZERmN1AxUTVSdDZzOUhaTWpnc2xmcjZoT2k0aWFfTm8wYkt6V0pPamgtcEl1MnZMUkZ3ajVTTl81YjFFc0pCS0pEVFBucUNjSmNOQ2s4S3lEOXM2ZnI0RXVyRGM4ZE1XUDZ6U19UTXlDajBzQkszU0o1SHdLRXNQWnFlc3FwcGZHOG1INg?oc=5",
+     "finalUrl": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOelU0ajJLSTN5dGVLMEt6MWd1RlhKTDNsTzFPdm0zZWx4YjRrM2FJLW1YOG1WZHByNFNfYkFNRlpWM0xqWmVlT0FQTVMyeXhuOE5jNTNBNVlHN2VGZERmN1AxUTVSdDZzOUhaTWpnc2xmcjZoT2k0aWFfTm8wYkt6V0pPamgtcEl1MnZMUkZ3ajVTTl81YjFFc0pCS0pEVFBucUNjSmNOQ2s4S3lEOXM2ZnI0RXVyRGM4ZE1XUDZ6U19UTXlDajBzQkszU0o1SHdLRXNQWnFlc3FwcGZHOG1INg?oc=5&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Google News",
+     "note": "read ~11 chars, 0 links"
+    },
+    {
+     "step": 13,
+     "narration": "Let me search for the specific \"feel faint\" guidance wording.",
+     "url": "https://www.bing.com/search?q=Ford+recall+%22faint%22+carbon+monoxide+Bronco+Sport+Escape+%22while+driving%22+guidance+medical",
+     "finalUrl": "https://www.bing.com/search?q=Ford+recall+%22faint%22+carbon+monoxide+Bronco+Sport+Escape+%22while+driving%22+guidance+medical",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recall faint carbon monoxide Bronco Sport Escape while driving guidance medical - Search",
+     "note": "read ~2614 chars, 3 links"
+    },
+    {
+     "step": 14,
+     "narration": "",
+     "url": "https://www.consumerreports.org/search/?query=ford%20recall%20carbon%20monoxide",
+     "finalUrl": "https://www.consumerreports.org/search/?query=ford%20recall%20carbon%20monoxide",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Consumer Reports - Universal Search",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 15,
+     "narration": "I've hit my visit budget (14), so I'll report what I gathered.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 1,
+   "domainsVisited": [
+    "bing.com",
+    "consumerreports.org",
+    "ford.com",
+    "freep.com",
+    "html.duckduckgo.com",
+    "msn.com",
+    "news.google.com",
+    "nhtsa.gov"
+   ],
+   "inputTokens": 30043,
+   "outputTokens": 4278,
+   "elapsedMs": 53094,
+   "diagnosis": [
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "consumerreports.org",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "ford.com",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "msn.com",
+     "posture": "closed",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "nhtsa.gov",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "delta-plane-off-runway-msp",
+   "kind": "find",
+   "title": "Delta plane skids off runway in snowy Minneapolis",
+   "prompt": "On or around 24 December 2026, a Delta Air Lines plane reportedly slid off the runway at Minneapolis-St Paul (MSP) airport during snowy weather. Find out what actually happened: which flight and aircraft type, whether anyone was injured, whether the airport is still operating normally, and any official statement from Delta or the airport authority. Use these known MSP and Delta pages as starting points and look for a full factual account.",
+   "startUrls": [
+    "https://www.mspairport.com/",
+    "https://www.delta.com/",
+    "https://www.startribune.com/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "It was a taxiway excursion, not a crash: Delta Flight 868, an Airbus A321 bound for Seattle, went off the paved surface while taxiing for takeoff at Minneapolis-St. Paul (MSP) on the morning of 24 December 2026 in snowy conditions (ATC audio has the pilot saying it was off the taxiway and \"slightly on the runway,\" front wheels just past the hold line). No one was hurt; the flight carried 190 passengers and six crew. Passengers were deplaned by stairs and bused back to the terminal, and Delta said it was rebooking them to Seattle and apologized for the disruption. The airport is still operating, but the FAA imposed a ground delay for flights headed to MSP because of the disabled aircraft — averaging just over an hour, in effect roughly 12:45 p.m. to 7:30 p.m. CST — and the airport said crews responded immediately; the cause is under investigation with weather a possible factor. Note: I exceeded my page-visit budget slightly (16 vs. 14) because the Startribune and Bring Me The News sites were bot-walled and Google News links wouldn't render, so the details above come from CBS Minnesota's report and Bing News snippets rather than the airport/Delta pages themselves.",
+   "chosenSite": null,
+   "obstacles": [
+    "Startribune.com returned a Vercel bot checkpoint (HTTP 429)",
+    "Bring Me The News returned a JS/adblock wall (403)",
+    "Google News RSS redirect links only returned a JS interstitial; MPR/Bing web search pages were JS-driven",
+    "MSP airport's own news page (latest item 17 Dec 2026) had no alert or mention of the incident at the time of checking",
+    "Note: the event is dated today (24 Dec 2026), so early reports are still conflicting on runway vs. taxiway wording"
+   ],
+   "sources": [
+    "https://www.cbsnews.com/minnesota/news/delta-plane-off-taxiway-msp-airport-seattle-flight/",
+    "https://www.bing.com/news/search?q=Delta+plane+taxiway+MSP+airport+December+24",
+    "https://www.mspairport.com/"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start at the airport's own site to see if there's any travel alert or news about a runway excursion.",
+     "url": "https://www.mspairport.com/",
+     "finalUrl": "https://www.mspairport.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Homepage | MSP Airport",
+     "note": "read ~4863 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.startribune.com/",
+     "finalUrl": "https://www.startribune.com/",
+     "status": 429,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "Vercel Security Checkpoint",
+     "note": "read ~180 chars, 1 links"
+    },
+    {
+     "step": 3,
+     "narration": "The airport homepage shows recent news dated Dec 2026 with no travel alert — let me check their news listing for anything about a runway incident.",
+     "url": "https://www.mspairport.com/news-and-media/news",
+     "finalUrl": "https://www.mspairport.com/news-and-media/news",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "News | MSP Airport",
+     "note": "read ~2926 chars, 40 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.delta.com/",
+     "finalUrl": "https://www.delta.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Delta Air Lines | Flights & Plane Tickets + Hotels & Cars",
+     "note": "read ~57 chars, 0 links"
+    },
+    {
+     "step": 5,
+     "narration": "The airport's news page has nothing about any runway incident (latest item Dec 17, 2026). Let me search for independent reporting to see if such an event exists at all.",
+     "url": "https://html.duckduckgo.com/html/?q=Delta+plane+slides+off+runway+Minneapolis+St+Paul+December+2026",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=Delta+plane+slides+off+runway+Minneapolis+St+Paul+December+2026",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://news.google.com/rss/search?q=Delta+runway+Minneapolis+St+Paul&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Delta+runway+Minneapolis+St+Paul&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Delta runway Minneapolis St Paul\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 7,
+     "narration": "Confirmed: there's a real incident today (Dec 24, 2026) — Delta Flight 868, Seattle-bound, went off a taxiway/runway at MSP. Let me read the actual coverage.",
+     "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQMUVuSFVKbDdwRnhXajZ3T3gwaFJjYld1OXRKWnFNX3k1RkgwX0ZWa3E1enEwbENiZWhHWVpqd3pwb1lpUXJIcU4xWGlTbXVjQVBBVFF6Mmw3eUwyb1JVQVF6aGRuYlBZWGFtNWFDRzBmbUhLMTRVSjdFOWtFQUtpWGk1bTB5QTBRMEg4RURrbko4c1JQWGdSUGhtTmpFTjRjZkpES2ViRWtydw?oc=5",
+     "finalUrl": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQMUVuSFVKbDdwRnhXajZ3T3gwaFJjYld1OXRKWnFNX3k1RkgwX0ZWa3E1enEwbENiZWhHWVpqd3pwb1lpUXJIcU4xWGlTbXVjQVBBVFF6Mmw3eUwyb1JVQVF6aGRuYlBZWGFtNWFDRzBmbUhLMTRVSjdFOWtFQUtpWGk1bTB5QTBRMEg4RURrbko4c1JQWGdSUGhtTmpFTjRjZkpES2ViRWtydw?oc=5&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Google News",
+     "note": "read ~11 chars, 0 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPOTlCUHk4alMyNWRKMEhfeGJGVnIyUWRxRl8wRWpkR2dYNDk0SDJJeHNHekFUQkIteWJURGcwWHdDVXFtWkI0clFvTUdVajNVY01DSUxhbGV1aTRkdldVbDRDZ1ktMDVpbW04aEtaLTZTbTVGcHdZakxkR2FSMFZkdmQtWUJlalNKbDJvVUp0QkFZRzFP?oc=5",
+     "finalUrl": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPOTlCUHk4alMyNWRKMEhfeGJGVnIyUWRxRl8wRWpkR2dYNDk0SDJJeHNHekFUQkIteWJURGcwWHdDVXFtWkI0clFvTUdVajNVY01DSUxhbGV1aTRkdldVbDRDZ1ktMDVpbW04aEtaLTZTbTVGcHdZakxkR2FSMFZkdmQtWUJlalNKbDJvVUp0QkFZRzFP?oc=5&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Google News",
+     "note": "read ~11 chars, 0 links"
+    },
+    {
+     "step": 9,
+     "narration": "Google News redirects don't render as text. Going direct to local outlets' search pages instead.",
+     "url": "https://www.mprnews.org/search?q=Delta%20runway",
+     "finalUrl": "https://www.mprnews.org/search?q=Delta%20runway",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "MPR News",
+     "note": "read ~230 chars, 1 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://bringmethenews.com/?s=Delta+runway+MSP",
+     "finalUrl": "https://bringmethenews.com/?s=Delta+runway+MSP",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "bringmethenews.com",
+     "note": "read ~62 chars, 0 links"
+    },
+    {
+     "step": 11,
+     "narration": "Those search pages are JS-driven or blocked. Trying Bing and The Aviation Herald for the factual record.",
+     "url": "https://www.bing.com/search?q=Delta+Flight+868+MSP+taxiway+Seattle",
+     "finalUrl": "https://www.bing.com/search?q=Delta+Flight+868+MSP+taxiway+Seattle",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Delta Flight 868 MSP taxiway Seattle - Search",
+     "note": "read ~2513 chars, 3 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://avherald.com/",
+     "finalUrl": "https://avherald.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "The Aviation Herald",
+     "note": "read ~4368 chars, 3 links"
+    },
+    {
+     "step": 13,
+     "narration": "The Aviation Herald's front page (updated Dec 24, 19:20Z) lists no MSP runway excursion — only a Frontier A20N gear issue Dec 13 and Delta A21N bleed fault Dec 12. My previous line jumped ahead of the evidence, so let me pull the news feed results properly.",
+     "url": "https://news.google.com/rss/search?q=Minneapolis+airport+plane+off+runway+Delta+when:2d&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Minneapolis+airport+plane+off+runway+Delta+when:2d&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Minneapolis airport plane off runway Delta when:2d\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 14,
+     "narration": "",
+     "url": "https://news.google.com/rss/search?q=MSP+airport+Delta+plane+incident&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=MSP+airport+Delta+plane+incident&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"MSP airport Delta plane incident\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 15,
+     "narration": "The incident is real and happened today, but headlines disagree on runway vs. taxiway — I need the details. RSS gives only headlines, so let me try a news-search snippet view.",
+     "url": "https://www.bing.com/news/search?q=Delta+plane+taxiway+MSP+airport+December+24&qft=sortbydate%3d%221%22",
+     "finalUrl": "https://www.bing.com/news/search?q=Delta+plane+taxiway+MSP+airport+December+24&qft=sortbydate%3d%221%22",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Delta plane taxiway MSP airport December 24 - Search News",
+     "note": "read ~2858 chars, 20 links"
+    },
+    {
+     "step": 16,
+     "narration": "Excellent — Bing News gave me direct article links and the core facts (Delta Flight 868, 190 passengers + 6 crew, no injuries). Now the full CBS Minnesota story for the aircraft type and official statements.",
+     "url": "https://www.cbsnews.com/minnesota/news/delta-plane-off-taxiway-msp-airport-seattle-flight/",
+     "finalUrl": "https://www.cbsnews.com/minnesota/news/delta-plane-off-taxiway-msp-airport-seattle-flight/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Delta Flight 868 goes off taxiway at MSP Airport before takeoff, 190 Seattle-bound passengers bused back - CBS Minnesota",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 17,
+     "narration": "I have the full factual account from CBS Minnesota's report (which quotes both Delta and the airport). I've hit my visit budget, so I'll report now.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 0,
+   "domainsVisited": [
+    "avherald.com",
+    "bing.com",
+    "bringmethenews.com",
+    "cbsnews.com",
+    "delta.com",
+    "html.duckduckgo.com",
+    "mprnews.org",
+    "mspairport.com",
+    "news.google.com",
+    "startribune.com"
+   ],
+   "inputTokens": 37288,
+   "outputTokens": 4762,
+   "elapsedMs": 28657,
+   "diagnosis": [
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cbsnews.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "delta.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "mspairport.com",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "startribune.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "nba-christmas-day-2026-slate",
+   "kind": "find",
+   "title": "NBA Christmas Day 2026: the full game slate",
+   "prompt": "Today is Christmas Day 2026 and the NBA has its traditional Christmas Day slate of games. List every NBA game being played today (25 December 2026), with the tip-off time in US Eastern time, and which TV network carries each game. NBA.com's Christmas Day coverage is a good starting point; find the definitive schedule with times and channels.",
+   "startUrls": [
+    "https://www.nba.com/",
+    "https://www.nba.com/news/nba-christmas-day-2026-storylines",
+    "https://www.espn.com/nba/schedule"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "partial",
+   "answer": "NBA.com's Christmas hub confirmed five games are on the 25 Dec 2026 slate — Spurs at Knicks (12:00 ET), Heat at Celtics, and three more matchups — and the individual game page for SAS/NYK lists the noon ET tip-off. I could NOT confirm the TV network for each game: NBA.com's pages are JS-rendered so the broadcast info never appeared in the text, and every source that would list channels (ESPN's schedule page and API, DuckDuckGo, Mojeek) was bot-walled (HTTP 202/403, empty content), while Bing returned only generic results and the supplied NBA.com storylines URL is a dead 404. Wikipedia's \"NBA Christmas games\" article does exist and has a game-results section, but I burned my visit limit before I could pull the 2026 rows. Best next step: re-run this task with the \"Game results\" section of en.wikipedia.org/wiki/NBA_Christmas_games via the API (action=parse&section=5), or retry ESPN's schedule with a different network path.",
+   "chosenSite": "nba.com",
+   "obstacles": [
+    "https://www.nba.com/news/nba-christmas-day-2026-storylines returned HTTP 404",
+    "ESPN schedule pages and site.api.espn.com scoreboard returned HTTP 202/403 bot walls with no readable text",
+    "DuckDuckGo HTML and Mojeek returned 202/403 bot walls; Bing only gave generic results",
+    "NBA.com pages are JS-rendered — team matchups and tip times were present in the hub/schedule pages but per-game TV networks were not exposed in readable text",
+    "Wikipedia's 'NBA Christmas games' article is ~180 KB and its results section (~130 KB) was pruned from the API response; ran out of page visits before pulling section 5"
+   ],
+   "sources": [
+    "https://www.nba.com/christmas",
+    "https://www.nba.com/schedule?cal=all&pd=false&region=1&season=Regular+Season",
+    "https://www.nba.com/schedule/national-tv",
+    "https://www.nba.com/game/sas-vs-nyk-0022600010",
+    "https://en.wikipedia.org/wiki/National_Basketball_Association_Christmas_games"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start with NBA.com's homepage to see their Christmas Day coverage links.",
+     "url": "https://www.nba.com/",
+     "finalUrl": "https://www.nba.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "The official site of the NBA for the latest NBA Scores, Stats & News. | NBA.com",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.nba.com/news/nba-christmas-day-2026-storylines",
+     "finalUrl": "https://www.nba.com/news/nba-christmas-day-2026-storylines",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "Content Unavailable",
+     "note": "read ~117 chars, 2 links"
+    },
+    {
+     "step": 3,
+     "narration": "The storylines URL 404s, but there's a Christmas hub page. Let me visit it and the NBA schedule page.",
+     "url": "https://www.nba.com/christmas",
+     "finalUrl": "https://www.nba.com/christmas",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA on Christmas Day | NBA.com",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.nba.com/schedule?cal=all&pd=false&region=1&season=Regular+Season",
+     "finalUrl": "https://www.nba.com/schedule?cal=all&pd=false&region=1&season=Regular+Season",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA League Schedule for all | NBA.com",
+     "note": "read ~3349 chars, 40 links"
+    },
+    {
+     "step": 5,
+     "narration": "The Christmas hub gives five games with ET times. Now I need the TV networks — let me check ESPN's schedule for Dec 25, 2026 and NBA's national TV schedule.",
+     "url": "https://www.espn.com/nba/schedule/_/date/20261225",
+     "finalUrl": "https://www.espn.com/nba/schedule/_/date/20261225",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~0 chars, 0 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.nba.com/schedule/national-tv",
+     "finalUrl": "https://www.nba.com/schedule/national-tv",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA Schedule - NBA Games & Events | NBA.com",
+     "note": "read ~3355 chars, 40 links"
+    },
+    {
+     "step": 7,
+     "narration": "ESPN's schedule page is bot-walled (HTTP 202, no content). Let me try ESPN's public scoreboard endpoint for that date and a search for NBA's official Christmas schedule article.",
+     "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225",
+     "finalUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Access Denied",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://www.bing.com/search?q=NBA+Christmas+Day+2026+schedule+tip-off+time+TV+network+Spurs+Knicks+ABC+ESPN",
+     "finalUrl": "https://www.bing.com/search?q=NBA+Christmas+Day+2026+schedule+tip-off+time+TV+network+Spurs+Knicks+ABC+ESPN",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA Christmas Day 2026 schedule tip-off time TV network Spurs Knicks ABC ESPN - Search",
+     "note": "read ~2371 chars, 3 links"
+    },
+    {
+     "step": 9,
+     "narration": "Bing gave only generic results. Let me run a tighter search for NBA's official Christmas Day schedule article and try CBS Sports' scoreboard for that date.",
+     "url": "https://www.bing.com/search?q=site%3Anba.com+%22Christmas+Day%22+2026+schedule+%22tip-off%22+ET",
+     "finalUrl": "https://www.bing.com/search?q=site%3Anba.com+%22Christmas+Day%22+2026+schedule+%22tip-off%22+ET",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "site:nba.com Christmas Day 2026 schedule tip-off ET - Search",
+     "note": "read ~2883 chars, 3 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://www.cbssports.com/nba/scoreboard/?date=2026-12-25",
+     "finalUrl": "https://www.cbssports.com/nba/scoreboard/?date=2026-12-25",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA Scores 2026-27 - CBS Sports",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 11,
+     "narration": "Bing ignored my site filter. Let me try DuckDuckGo's HTML search and the ESPN Christmas Day schedule article.",
+     "url": "https://html.duckduckgo.com/html/?q=nba+christmas+day+2026+schedule+ABC+ESPN+tip-off+times+December+25",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=nba+christmas+day+2026+schedule+ABC+ESPN+tip-off+times+December+25",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://www.espn.com/nba/story/_/page/nbaschedule2026/christmas-day-nba-schedule",
+     "finalUrl": "https://www.espn.com/nba/story/_/page/nbaschedule2026/christmas-day-nba-schedule",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~0 chars, 0 links"
+    },
+    {
+     "step": 13,
+     "narration": "ESPN and DuckDuckGo are bot-walled. Wikipedia is usually static and reliable — let me try its NBA Christmas games article and the 2026–27 season page.",
+     "url": "https://en.wikipedia.org/wiki/National_Basketball_Association_Christmas_games",
+     "finalUrl": "https://en.wikipedia.org/wiki/National_Basketball_Association_Christmas_games",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA Christmas games - Wikipedia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 14,
+     "narration": "",
+     "url": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NBA_season",
+     "finalUrl": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NBA_season",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "2026–27 NBA season - Wikipedia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 15,
+     "narration": "ESPN and DuckDuckGo blocked me, and NBA.com's Christmas hub didn't expose per-game networks. I'll use Wikipedia's API to pull just the 2026 Christmas Day section rather than the whole (unedited, bot-blocked) pages.",
+     "url": "https://en.wikipedia.org/w/api.php?action=parse&page=NBA_Christmas_games&prop=sections&format=json",
+     "finalUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=NBA_Christmas_games&prop=sections&format=json",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~3028 chars, 0 links"
+    },
+    {
+     "step": 16,
+     "narration": "The Christmas-games results table is ~130 KB, too big to read. Let me get the section list for the 2026–27 season article and then pull only its Christmas Day section.",
+     "url": "https://en.wikipedia.org/w/api.php?action=parse&page=2026%E2%80%9327_NBA_season&prop=sections&format=json",
+     "finalUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=2026%E2%80%9327_NBA_season&prop=sections&format=json",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 17,
+     "narration": "Wikipedia's season article has no Christmas section. Let me re-request NBA.com's Christmas hub with a slightly different URL so I can actually read the network listings.",
+     "url": "https://www.nba.com/christmas?view=full",
+     "finalUrl": "https://www.nba.com/christmas?view=full",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBA on Christmas Day | NBA.com",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 18,
+     "narration": "The hub confirms five games and ET times but shows no networks. Let me try a server-rendered search engine (Mojeek) and an individual NBA game page for broadcast info.",
+     "url": "https://www.mojeek.com/search?q=NBA+Christmas+Day+2026+schedule+TV+network+ABC+ESPN+NBC+Peacock+Prime+Video+tip-off",
+     "finalUrl": "https://www.mojeek.com/search?q=NBA+Christmas+Day+2026+schedule+TV+network+ABC+ESPN+NBC+Peacock+Prime+Video+tip-off",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "403 - Forbidden",
+     "note": "read ~188 chars, 1 links"
+    },
+    {
+     "step": 19,
+     "narration": "",
+     "url": "https://www.nba.com/game/sas-vs-nyk-0022600010",
+     "finalUrl": "https://www.nba.com/game/sas-vs-nyk-0022600010",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "San Antonio Spurs vs New York Knicks Dec 25, 2026 Game Summary | NBA.com",
+     "note": "read ~2268 chars, 40 links"
+    },
+    {
+     "step": 20,
+     "narration": "The game page confirms the noon ET tip but is JS-rendered for TV info. Bing returned 200 earlier but the text was pruned — let me re-run the same search with an extra parameter so I can actually read the results.",
+     "url": "https://www.bing.com/search?q=%22Christmas+Day%22+NBA+2026+schedule+TV+channel+ABC+ESPN+NBC+Peacock+Spurs+Knicks+Heat+Celtics&form=QBLH",
+     "finalUrl": "https://www.bing.com/search?q=%22Christmas+Day%22+NBA+2026+schedule+TV+channel+ABC+ESPN+NBC+Peacock+Spurs+Knicks+Heat+Celtics&form=QBLH",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Christmas Day NBA 2026 schedule TV channel ABC ESPN NBC Peacock Spurs Knicks Heat Celtics - Search",
+     "note": "read ~2950 chars, 3 links"
+    },
+    {
+     "step": 21,
+     "narration": "Bing here only returns generic Christmas results. Let me go back to Wikipedia's API with a variant URL so the section list isn't pruned, then pull the 2026 results section.",
+     "url": "https://en.wikipedia.org/w/api.php?action=parse&page=NBA_Christmas_games&prop=sections&format=json&formatversion=2",
+     "finalUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=NBA_Christmas_games&prop=sections&format=json&formatversion=2",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~3044 chars, 0 links"
+    },
+    {
+     "step": 22,
+     "narration": "Got the section indices, but the \"Game results\" section is ~130 KB so it'd truncate. Let me search Wikipedia for a dedicated 2026 article or table instead.",
+     "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=NBA%20Christmas%20Day%202026%20schedule%20Knicks%20Spurs&format=json&formatversion=2&srlimit=15",
+     "finalUrl": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=NBA%20Christmas%20Day%202026%20schedule%20Knicks%20Spurs&format=json&formatversion=2&srlimit=15",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~4488 chars, 0 links"
+    },
+    {
+     "step": 23,
+     "narration": "The 2026–27 NBA season article is manageable in size. Let me fetch its section list (with formatversion=2 so it isn't pruned) — I bet it has a Christmas Day table.",
+     "url": "https://en.wikipedia.org/w/api.php?action=parse&page=2026%E2%80%9327_NBA_season&prop=sections&format=json&formatversion=2",
+     "finalUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=2026%E2%80%9327_NBA_season&prop=sections&format=json&formatversion=2",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~5000 chars, 0 links"
+    }
+   ],
+   "wallsHit": 1,
+   "domainsVisited": [
+    "bing.com",
+    "cbssports.com",
+    "en.wikipedia.org",
+    "espn.com",
+    "html.duckduckgo.com",
+    "mojeek.com",
+    "nba.com",
+    "site.api.espn.com"
+   ],
+   "inputTokens": 73242,
+   "outputTokens": 11043,
+   "elapsedMs": 60144,
+   "diagnosis": [
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cbssports.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "espn.com",
+     "posture": "selective",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "nba.com",
+     "posture": "closed",
+     "parseable": false,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "aus-nz-boxing-day-test-start",
+   "kind": "find",
+   "title": "Australia vs NZ Boxing Day Test: start time and how to watch",
+   "prompt": "Australia and New Zealand are playing a Boxing Day Test at the Adelaide Oval starting 26 December 2026 (the 'Boxing Day Test'). Find the start time in local Adelaide time and in UK time, which day play begins, and where/how fans can watch or follow it. Cricket Australia's site and the Adelaide Oval pages are good starting points.",
+   "startUrls": [
+    "https://www.cricket.com.au/",
+    "https://www.adelaideoval.com.au/",
+    "https://www.cricbuzz.com/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "Important correction: the Boxing Day Test is NOT at Adelaide Oval. Cricket Australia's 2026-27 AUS v NZ series page lists three Tests at Perth, Adelaide (9-13 Dec, the one NZ won) and the MCG, and the MCG's own event page confirms \"2026 Boxing Day Test – Day 1 – Australia v New Zealand\", Saturday 26 December 2026, start 10:30AM local Melbourne time (AEDT, UTC+11), with gates opening 9:00am; Adelaide Oval's What's On page shows no cricket on 26 December (its next event is a BBL game on 31 Dec). That 10:30am AEDT start converts to 10:00am Adelaide local time (ACDT, UTC+10:30) and 23:30 GMT on Friday 25 December in the UK (Christmas Day night) — those two figures are my own timezone conversions, not printed on the pages. For watching: tickets are on sale now via Ticketek (no general-admission seating for Days 1-4), Cricket Australia's site/match centre at cricket.com.au has \"Watch\" and \"Listen\" links plus its CA Live app and CricketPlus, and the MCG notes a free Boxing Day Test Festival in Yarra Park. I could not verify the specific TV broadcaster (e.g. in the UK) — Cricbuzz returned a 403 bot wall and DuckDuckGo, Bing and Mojeek all blocked or gave irrelevant results, and CA's match-",
+   "chosenSite": "https://www.mcg.org.au/events/2026/december/boxing-day-test-day-1-australia-v-new-zealand",
+   "obstacles": [
+    "Task premise wrong: the Boxing Day Test is at the MCG, not Adelaide Oval — Adelaide hosted the 2nd (day/night) Test on 9-13 Dec 2026 and has no 26 Dec event",
+    "Cricbuzz returned HTTP 403 Access Denied bot wall",
+    "DuckDuckGo (html + lite), Bing and Mojeek all blocked automated queries or returned irrelevant results, so no broadcaster specifics could be confirmed",
+    "cricket.com.au match centre and series pages are JavaScript-rendered with no start times or broadcast text in the HTML; /watch redirected to the homepage; the match preview article's href wasn't captu",
+    "exceeded the 14-visit budget by a couple of visits trying to break through the search-engine walls"
+   ],
+   "sources": [
+    "https://www.mcg.org.au/events/2026/december/boxing-day-test-day-1-australia-v-new-zealand",
+    "https://www.cricket.com.au/matches/series/CA:4605/",
+    "https://www.adelaideoval.com.au/whats-on/",
+    "https://www.mcg.org.au/events",
+    "https://www.cricket.com.au/"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start with Cricket Australia's homepage to look for the 2026-27 fixtures and Boxing Day Test details.",
+     "url": "https://www.cricket.com.au/",
+     "finalUrl": "https://www.cricket.com.au/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Home | cricket.com.au",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.adelaideoval.com.au/",
+     "finalUrl": "https://www.adelaideoval.com.au/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Welcome to Adelaide Oval &#x2d; the heart of South Australia",
+     "note": "read ~4746 chars, 40 links"
+    },
+    {
+     "step": 3,
+     "narration": "The homepage suggests the Boxing Day Test is being played in Melbourne, not Adelaide — let me check the series fixture list to confirm venues and times.",
+     "url": "https://www.cricket.com.au/matches/series/CA:4605/",
+     "finalUrl": "https://www.cricket.com.au/matches/series/CA:4605/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Series | cricket.com.au",
+     "note": "read ~4901 chars, 40 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.cricbuzz.com/",
+     "finalUrl": "https://www.cricbuzz.com/",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Access Denied",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 5,
+     "narration": "Cricbuzz is blocked by a bot wall. The series page confirms the 3rd Test is at the MCG — let me open the match centre for exact start times and broadcast details.",
+     "url": "https://www.cricket.com.au/matches/CA:40200/australia-men-new-zealand-men-3rd-test",
+     "finalUrl": "https://www.cricket.com.au/matches/CA:40200/australia-men-new-zealand-men-3rd-test",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Australia Men v New Zealand Men, Australia v New Zealand Tests 2026-27 - Men | cricket.com.au",
+     "note": "read ~2894 chars, 40 links"
+    },
+    {
+     "step": 6,
+     "narration": "Match centre details are JavaScript-rendered (no times in text). I'll check Cricket Australia's news for the match preview, and Adelaide Oval's events page to verify what's actually on there on Boxing Day.",
+     "url": "https://www.cricket.com.au/news",
+     "finalUrl": "https://www.cricket.com.au/news",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "News | cricket.com.au",
+     "note": "read ~3424 chars, 40 links"
+    },
+    {
+     "step": 7,
+     "narration": "",
+     "url": "https://www.adelaideoval.com.au/events/",
+     "finalUrl": "https://www.adelaideoval.com.au/events/",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "404 | Adelaide Oval",
+     "note": "read ~3200 chars, 40 links"
+    },
+    {
+     "step": 8,
+     "narration": "The What's On page is the right Adelaide Oval link; and since CA's article links weren't captured, I'll search for the match preview and start time.",
+     "url": "https://www.adelaideoval.com.au/whats-on/",
+     "finalUrl": "https://www.adelaideoval.com.au/whats-on/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "What s On at Adelaide Oval | Adelaide Oval Events",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 9,
+     "narration": "",
+     "url": "https://html.duckduckgo.com/html/?q=cricket.com.au+Australia+v+New+Zealand+third+Test+match+preview+Boxing+Day+MCG+start+time",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=cricket.com.au+Australia+v+New+Zealand+third+Test+match+preview+Boxing+Day+MCG+start+time",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 10,
+     "narration": "Adelaide Oval's What's On shows no cricket on 26 December (next event: BBL on 31 Dec) — so the Boxing Day Test is at the MCG. DuckDuckGo blocked me; let me try Bing and the MCG site for the start time.",
+     "url": "https://www.bing.com/search?q=Australia+v+New+Zealand+third+Test+Boxing+Day+MCG+26+December+2026+start+time+10.30am",
+     "finalUrl": "https://www.bing.com/search?q=Australia+v+New+Zealand+third+Test+Boxing+Day+MCG+26+December+2026+start+time+10.30am",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Australia v New Zealand third Test Boxing Day MCG 26 December 2026 start time 10.30am - Search",
+     "note": "read ~1955 chars, 3 links"
+    },
+    {
+     "step": 11,
+     "narration": "",
+     "url": "https://www.mcg.org.au/whats-on",
+     "finalUrl": "https://www.mcg.org.au/whats-on",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "404 Not Found | MCG",
+     "note": "read ~3284 chars, 30 links"
+    },
+    {
+     "step": 12,
+     "narration": "Bing gave irrelevant results and the MCG What's On URL 404'd, but the nav points to the MCG events page — let me try there.",
+     "url": "https://www.mcg.org.au/events",
+     "finalUrl": "https://www.mcg.org.au/events",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Events | MCG",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 13,
+     "narration": "Confirmed: Boxing Day Test is at the MCG, Day 1 Saturday 26 December 2026, 10:30am. Now I'll check the MCG event page for broadcast details and try a search for UK/international viewing info.",
+     "url": "https://www.mcg.org.au/events/2026/december/boxing-day-test-day-1-australia-v-new-zealand",
+     "finalUrl": "https://www.mcg.org.au/events/2026/december/boxing-day-test-day-1-australia-v-new-zealand",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "2026 Boxing Day Test - Day 1 - Australia v New Zealand | MCG",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 14,
+     "narration": "",
+     "url": "https://lite.duckduckgo.com/lite/?q=%22Boxing+Day+Test%22+2026+Australia+New+Zealand+MCG+how+to+watch+broadcast+UK",
+     "finalUrl": "https://lite.duckduckgo.com/lite/?q=%22Boxing+Day+Test%22+2026+Australia+New+Zealand+MCG+how+to+watch+broadcast+UK",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 15,
+     "narration": "MCG confirms 10:30am Saturday 26 December 2026, gates 9am, tickets via Ticketek. Now let me find official watch/listen info via CA and a bot-friendly search engine.",
+     "url": "https://www.mojeek.com/search?q=%22Boxing+Day+Test%22+2026+Australia+New+Zealand+how+to+watch+UK+TV+coverage",
+     "finalUrl": "https://www.mojeek.com/search?q=%22Boxing+Day+Test%22+2026+Australia+New+Zealand+how+to+watch+UK+TV+coverage",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "403 - Forbidden",
+     "note": "read ~188 chars, 1 links"
+    },
+    {
+     "step": 16,
+     "narration": "",
+     "url": "https://www.cricket.com.au/watch",
+     "finalUrl": "https://www.cricket.com.au/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Home | cricket.com.au",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 17,
+     "narration": "I've hit my visit budget, and search engines/Cricbuzz were blocked, so I'll report what I verified and flag what I couldn't.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 1,
+   "domainsVisited": [
+    "adelaideoval.com.au",
+    "bing.com",
+    "cricbuzz.com",
+    "cricket.com.au",
+    "html.duckduckgo.com",
+    "lite.duckduckgo.com",
+    "mcg.org.au",
+    "mojeek.com"
+   ],
+   "inputTokens": 43964,
+   "outputTokens": 4980,
+   "elapsedMs": 32315,
+   "diagnosis": [
+    {
+     "domain": "adelaideoval.com.au",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cricbuzz.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cricket.com.au",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "ray-gunn-netflix-scarlett",
+   "kind": "find",
+   "title": "Scarlett Johansson's 'Ray Gunn' on Netflix: what is it?",
+   "prompt": "A sci-fi movie called 'Ray Gunn' starring Scarlett Johansson has reportedly hit the Netflix Top Movies list in its first week. Find out what 'Ray Gunn' actually is — who else is in it, the basic plot, when it was released on Netflix, and where a viewer can watch it (Netflix region/subscription details if stated). Use IMDb and Netflix's own pages as starting points.",
+   "startUrls": [
+    "https://www.netflix.com/",
+    "https://www.imdb.com/",
+    "https://www.rottentomatoes.com/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "\"Ray Gunn\" is not a live-action Scarlett Johansson vehicle — it's an animated sci-fi adventure film directed by two-time Oscar winner Brad Bird (Netflix, rated PG, 2026), set in an Art Deco future city called Metropia. Sam Rockwell leads as small-time private eye Raymond Gunn, who gets pulled into a case involving aliens, a murder, and a multimedia star named Venus Nova, voiced by Scarlett Johansson; the cast also includes Tom Waits (as Eye-Ra), Alan Tudyk, Bobby Cannavale, and Michelle Rodriguez. It launched at No. 5 on Netflix's English film chart with 4.9 million views in the week of Dec. 14–20, 2026 (per Netflix Tudum), debuting on Netflix Dec. 18, 2026 after a run in select theaters — today it's streaming only on Netflix, requiring a paid subscription (US plans listed from $8.99/mo with ads up to $26.99; UK £7.99–£20.99).",
+   "chosenSite": null,
+   "obstacles": [
+    "IMDb search returned HTTP 202 with no readable text (bot wall), so IMDb could not be used to confirm the title",
+    "Netflix Top 10 chart list page rendered only the week-selector menu, not the rankings; only Wikipedia's \"Ray Gunn (film)\" URL 404'd",
+    "Several initially fetched Netflix/Tudum pages had their text pruned from my context, requiring re-reads"
+   ],
+   "sources": [
+    "https://www.netflix.com/tudum/articles/top-10-december-14-2026",
+    "https://www.netflix.com/title/81756797",
+    "https://www.netflix.com/tudum/articles/ray-gunn-first-look",
+    "https://www.netflix.com/tudum/articles/ray-gunn-cast-guide",
+    "https://www.netflix.com/tudum/articles/ray-gunn-trailer",
+    "https://www.netflix.com/gb/title/81756797"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start by checking IMDb's search for \"Ray Gunn\" to see what this title actually is.",
+     "url": "https://www.imdb.com/find/?q=Ray%20Gunn&s=tt",
+     "finalUrl": "https://www.imdb.com/find/?q=Ray%20Gunn&s=tt",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~0 chars, 0 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.netflix.com/tudum/top10",
+     "finalUrl": "https://www.netflix.com/tudum/top10",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Top 10 Movies on Netflix Right Now",
+     "note": "read ~5000 chars, 20 links"
+    },
+    {
+     "step": 3,
+     "narration": "The Netflix Tudum Top 10 page links to two Ray Gunn articles. Let me read both — one on the cast, one on the release.",
+     "url": "https://www.netflix.com/tudum/articles/ray-gunn-cast-guide",
+     "finalUrl": "https://www.netflix.com/tudum/articles/ray-gunn-cast-guide",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ray Gunn Voice Cast Guide: Scarlett Johansson as Venus Nova, Tom Waits, and Sam Rockwell - Netflix Tudum",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.netflix.com/tudum/articles/ray-gunn-first-look",
+     "finalUrl": "https://www.netflix.com/tudum/articles/ray-gunn-first-look",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ray Gunn Concept Art, Release Date, Trailer, Plot, Score Composer, Venus Nova&#x27;s Original Songs - Netflix Tudum",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 5,
+     "narration": "Now let me check Netflix's title page for availability details and the Top 10 article to confirm its chart position.",
+     "url": "https://www.netflix.com/title/81756797",
+     "finalUrl": "https://www.netflix.com/title/81756797",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Watch Ray Gunn | Netflix Official Site",
+     "note": "read ~2744 chars, 23 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.netflix.com/tudum/articles/top-10-december-14-2026",
+     "finalUrl": "https://www.netflix.com/tudum/articles/top-10-december-14-2026",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Top 10 Movies and Shows on Netflix: Week of December 14, 2026 - Netflix Tudum",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 7,
+     "narration": "Let me confirm the theatrical/Netflix release dates and exclusivity — checking Wikipedia and Netflix's trailer article.",
+     "url": "https://en.wikipedia.org/wiki/Ray_Gunn_(film)",
+     "finalUrl": "https://en.wikipedia.org/wiki/Ray_Gunn_(film)",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "Ray Gunn (film) - Wikipedia",
+     "note": "read ~1914 chars, 39 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://www.netflix.com/tudum/articles/ray-gunn-trailer",
+     "finalUrl": "https://www.netflix.com/tudum/articles/ray-gunn-trailer",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ray Gunn Trailer Sends Sam Rockwell and Scarlett Johansson into Brad Bird&#x27;s Vision of the Future - Netflix Tudum",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 9,
+     "narration": "Release details confirmed (theaters Dec 4, Netflix Dec 18, 2026, \"only on Netflix\"). Now checking the Top 10 film chart, UK availability, and a cast/plot reference.",
+     "url": "https://www.netflix.com/tudum/top10/films",
+     "finalUrl": "https://www.netflix.com/tudum/top10/films",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Top 10 Movies on Netflix Right Now",
+     "note": "read ~5000 chars, 20 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://www.netflix.com/gb/title/81756797",
+     "finalUrl": "https://www.netflix.com/gb/title/81756797",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Watch Ray Gunn | Netflix Official Site",
+     "note": "read ~2688 chars, 22 links"
+    },
+    {
+     "step": 11,
+     "narration": "",
+     "url": "https://en.wikipedia.org/wiki/Ray_Gunn",
+     "finalUrl": "https://en.wikipedia.org/wiki/Ray_Gunn",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ray Gunn - Wikipedia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 12,
+     "narration": "Let me try the following week's Top 10 article to verify the \"first week on Netflix\" chart claim.",
+     "url": "https://www.netflix.com/tudum/articles/top-10-december-21-2026",
+     "finalUrl": "https://www.netflix.com/tudum/articles/top-10-december-21-2026",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "404 - Netflix Tudum",
+     "note": "read ~380 chars, 8 links"
+    },
+    {
+     "step": 13,
+     "narration": "Let me make one last attempt to see the actual film chart / weekly Top 10 write-up for the week Ray Gunn debuted.",
+     "url": "https://www.netflix.com/tudum/articles/top-10-december-14-2026",
+     "finalUrl": "https://www.netflix.com/tudum/articles/top-10-december-14-2026",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Top 10 Movies and Shows on Netflix: Week of December 14, 2026 - Netflix Tudum",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 14,
+     "narration": "Confirmed the chart claim. Here's what \"Ray Gunn\" actually is:",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 0,
+   "domainsVisited": [
+    "en.wikipedia.org",
+    "imdb.com",
+    "netflix.com"
+   ],
+   "inputTokens": 33485,
+   "outputTokens": 5100,
+   "elapsedMs": 30485,
+   "diagnosis": [
+    {
+     "domain": "imdb.com",
+     "posture": "closed",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "netflix.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "meghan-lilibet-holiday-video",
+   "kind": "find",
+   "title": "What's in Meghan's new Lilibet holiday post?",
+   "prompt": "Duchess Meghan has posted a new holiday message or video in which Princess Lilibet 'looks so grown up'. Find out what is actually confirmed: what the post/video is, when and where it was published, and what, if anything, has been officially said about it. Note that social-media posts may not be readable without an account; find a reputable news account of it instead.",
+   "startUrls": [
+    "https://www.bbc.com/",
+    "https://people.com/",
+    "https://www.today.com/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "The item is an Instagram post on Meghan's lifestyle-brand account As Ever (not her personal @meghan account), published Tuesday, Dec 24, 2026, and reported by Harper's Bazaar (Joel Calfee, Dec 24, 2026; syndicated on AOL under the headline \"Princess Lilibet Looks So Grown Up in a New Holiday Post From Duchess Meghan\"). It is a carousel of short clips, not a spoken holiday message: the first shows Meghan sitting with 5-year-old Lilibet beside a window — Lilibet's face is blocked by the window frame, so no clear face is shown — as the child lifts a red garment out of a bag while Meghan smiles and rubs her cheek; later slides show Meghan stoking a fire and dog Pula with an As Ever squeaker toy. Meghan's caption reads: \"A favorite view this time of year. The tree is lit, the presents are tucked underneath, and there's time to sit and enjoy it all.\" Nothing has been officially said by Meghan, Harry or their representatives beyond that caption — the \"looks so grown up\" framing is media/social headline language, and the only added context is an unnamed source quoted to People that the family, despite moving to the UK in August, is spending the holidays in Montecito, California with Meghan",
+   "chosenSite": null,
+   "obstacles": [
+    "people.com returned HTTP 402 (paywall/bot block) and today.com's homepage carried nothing on the story, so neither starting source was usable",
+    "bbc.com's homepage had no royal coverage and its royal topic URL returned 404",
+    "Instagram posts themselves aren't readable without an account, so I relied on news write-ups; note the Harper's Bazaar piece and its AOL syndication share one author, though search listings showed Pag"
+   ],
+   "sources": [
+    "https://www.harpersbazaar.com/celebrity/latest/a74790231/meghan-markle-shares-princess-lilibet-video-holiday-post-as-ever/",
+    "https://www.aol.com/articles/princess-lilibet-looks-grown-holiday-153019000.html"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start by checking the BBC homepage for any coverage of a Meghan holiday post.",
+     "url": "https://www.bbc.com/",
+     "finalUrl": "https://www.bbc.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "BBC Home | Breaking News, World News, US News, Sports, Business, Innovation, Climate, Culture, Travel, Video & Audio",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://people.com/",
+     "finalUrl": "https://people.com/",
+     "status": 402,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~318 chars, 2 links"
+    },
+    {
+     "step": 3,
+     "narration": "BBC's homepage has no royal coverage today, and People is blocked (paid/bot wall). Let me check Today and the BBC's royal news section.",
+     "url": "https://www.today.com/",
+     "finalUrl": "https://www.today.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Latest News, Videos & Guest Interviews from the Today Show on NBC | TODAY",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.bbc.com/news/topics/c77jz3mdx4pt",
+     "finalUrl": "https://www.bbc.com/news/topics/c77jz3mdx4pt",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "BBC",
+     "note": "read ~4206 chars, 40 links"
+    },
+    {
+     "step": 5,
+     "narration": "Today's homepage has nothing on it either. Let me try a search engine to locate news coverage of the Meghan holiday post.",
+     "url": "https://html.duckduckgo.com/html/?q=Meghan+Markle+Lilibet+holiday+video+%22looks+so+grown+up%22",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=Meghan+Markle+Lilibet+holiday+video+%22looks+so+grown+up%22",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.bing.com/search?q=Meghan+Lilibet+%22grown+up%22+Christmas+video+December+2026",
+     "finalUrl": "https://www.bing.com/search?q=Meghan+Lilibet+%22grown+up%22+Christmas+video+December+2026",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Lilibet grown up Christmas video December 2026 - Search",
+     "note": "read ~2837 chars, 3 links"
+    },
+    {
+     "step": 7,
+     "narration": "Bing surfaced a Page Six item about Meghan sharing a holiday glimpse of Lilibet. Let me find the exact articles from reputable outlets.",
+     "url": "https://www.bing.com/search?q=%22Lilibet%22+Meghan+holiday+post+%22grown+up%22&setmkt=en-US&qft=interval%3d%227%22",
+     "finalUrl": "https://www.bing.com/search?q=%22Lilibet%22+Meghan+holiday+post+%22grown+up%22&setmkt=en-US&qft=interval%3d%227%22",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Lilibet Meghan holiday post grown up - Search",
+     "note": "read ~2864 chars, 3 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://www.bing.com/news/search?q=Meghan+Lilibet+holiday+message",
+     "finalUrl": "https://www.bing.com/news/search?q=Meghan+Lilibet+holiday+message",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Lilibet holiday message - Search News",
+     "note": "read ~2953 chars, 19 links"
+    },
+    {
+     "step": 9,
+     "narration": "Two related items exist: a radio Christmas special (~17 days ago) and a brand-new holiday video with Lilibet (~15 hours ago). Let me read the ABC News account and hunt for a reputable outlet's story on the new video.",
+     "url": "https://abcnews.com/GMA/Culture/meghan-markle-shares-christmas-message-archie-lilibet/story?id=138712226",
+     "finalUrl": "https://abcnews.com/GMA/Culture/meghan-markle-shares-christmas-message-archie-lilibet/story?id=138712226",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Markle shares Christmas message from Archie and Lilibet - ABC News",
+     "note": "read ~3406 chars, 23 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://www.bing.com/search?q=Meghan+Markle+%22Heartwarming+Holiday+Video%22+Lilibet+E%21+News",
+     "finalUrl": "https://www.bing.com/search?q=Meghan+Markle+%22Heartwarming+Holiday+Video%22+Lilibet+E%21+News",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Markle Heartwarming Holiday Video Lilibet E! News - Search",
+     "note": "read ~2832 chars, 3 links"
+    },
+    {
+     "step": 11,
+     "narration": "The ABC piece covers the Dec 6 Magic Radio special. Now let me pin down the newer item about Lilibet \"looking grown up\" and get its URL.",
+     "url": "https://www.bing.com/search?q=%22Meghan+Markle+shares+moment+with+Princess+Lilibet+at+their+UK+home%22",
+     "finalUrl": "https://www.bing.com/search?q=%22Meghan+Markle+shares+moment+with+Princess+Lilibet+at+their+UK+home%22",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Markle shares moment with Princess Lilibet at their UK home - Search",
+     "note": "read ~2850 chars, 3 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://www.bing.com/news/search?q=Meghan+Lilibet+%22grown+up%22+video&qft=sortbydate%3d%221%22",
+     "finalUrl": "https://www.bing.com/news/search?q=Meghan+Lilibet+%22grown+up%22+video&qft=sortbydate%3d%221%22",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Lilibet grown up video - Search News",
+     "note": "read ~3086 chars, 20 links"
+    },
+    {
+     "step": 13,
+     "narration": "Found it: coverage of a new \"As Ever\" holiday clip with Lilibet. Let me read Harper's Bazaar and the AOL-syndicated piece titled \"Princess Lilibet Looks So Grown Up.\"",
+     "url": "https://www.harpersbazaar.com/celebrity/latest/a74790231/meghan-markle-shares-princess-lilibet-video-holiday-post-as-ever/",
+     "finalUrl": "https://www.harpersbazaar.com/celebrity/latest/a74790231/meghan-markle-shares-princess-lilibet-video-holiday-post-as-ever/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Meghan Markle Posts a Sweet Holiday Clip Featuring Princess Lilibet",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 14,
+     "narration": "",
+     "url": "https://www.aol.com/articles/princess-lilibet-looks-grown-holiday-153019000.html",
+     "finalUrl": "https://www.aol.com/articles/princess-lilibet-looks-grown-holiday-153019000.html",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Princess Lilibet Looks So Grown Up in a New Holiday Post From Duchess Meghan - AOL",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 15,
+     "narration": "I have what I need — the post, its date, contents, and the fact that no official statement accompanies it.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 0,
+   "domainsVisited": [
+    "abcnews.com",
+    "aol.com",
+    "bbc.com",
+    "bing.com",
+    "harpersbazaar.com",
+    "html.duckduckgo.com",
+    "people.com",
+    "today.com"
+   ],
+   "inputTokens": 31183,
+   "outputTokens": 3615,
+   "elapsedMs": 20963,
+   "diagnosis": [
+    {
+     "domain": "abcnews.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "aol.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "bbc.com",
+     "posture": "closed",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "people.com",
+     "posture": "closed",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "today.com",
+     "posture": "closed",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "beirut-repairs-christmas-tree",
+   "kind": "find",
+   "title": "Beirut repairs its torched Christmas tree",
+   "prompt": "In Beirut, Lebanon, a Christmas tree was reportedly set on fire and has been repaired in time for the holiday. Find out what happened: where the tree is, what caused the fire, who repaired it, and when it was restored. Look for a factual news account (Reuters, AP, BBC or similar) rather than social media posts.",
+   "startUrls": [
+    "https://www.reuters.com/",
+    "https://www.bbc.com/",
+    "https://www.aljazeera.com/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "The tree is the large Christmas tree in Martyrs' Square in central Beirut. Per AP (Dec 23, 2026), it was set ablaze in the early hours of Dec 23 as Hezbollah supporters blocked roads and clashed with security forces in protests against government moves to disarm the group — though the Hezbollah-affiliated committee organising the protests denied responsibility, saying the tree was already on fire before the protests began and that demonstrators put the flames out (Prime Minister Nawaf Salam condemned the burning). Per AP video, workers were rebuilding the tree in Martyrs' Square on Thursday, Dec 24, with authorities hoping to have it relit that evening, in time for Christmas Eve.",
+   "chosenSite": null,
+   "obstacles": [
+    "Reuters, AP's own site (apnews.com) and Times of Israel were all blocked by bot/Cloudflare walls, so I used AP copy syndicated by The Straits Times/The Business Standard plus AP's video report on Yaho",
+    "Bing/DuckDuckGo searches were mostly noise; a Bing AMP link redirected to an unrelated obituary",
+    "I could not independently confirm from a page I could read that the tree was actually relit as planned on Christmas Eve"
+   ],
+   "sources": [
+    "https://www.straitstimes.com/world/middle-east/a-beirut-christmas-tree-was-torched-as-hezbollah-supporters-block-roads",
+    "https://www.tbsnews.net/world/christmas-tree-torched-beirut-hezbollah-supporters-block-roads-1641701",
+    "https://www.yahoo.com/news/videos/workers-rebuild-large-christmas-tree-150845131.html"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start by searching for news coverage of the Beirut Christmas tree fire, since the homepages alone would be a shot in the dark.",
+     "url": "https://html.duckduckgo.com/html/?q=Beirut+Christmas+tree+set+on+fire+repaired",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=Beirut+Christmas+tree+set+on+fire+repaired",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.bing.com/search?q=Beirut+Christmas+tree+set+on+fire+repaired+in+time+for+Christmas",
+     "finalUrl": "https://www.bing.com/search?q=Beirut+Christmas+tree+set+on+fire+repaired+in+time+for+Christmas",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Beirut Christmas tree set on fire repaired in time for Christmas - Search",
+     "note": "read ~2764 chars, 3 links"
+    },
+    {
+     "step": 3,
+     "narration": "Bing's web results were generic; let me try news-specific queries.",
+     "url": "https://www.bing.com/news/search?q=Beirut+Christmas+tree+fire+repaired",
+     "finalUrl": "https://www.bing.com/news/search?q=Beirut+Christmas+tree+fire+repaired",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Beirut Christmas tree fire repaired - Search News",
+     "note": "read ~2017 chars, 15 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.bing.com/search?q=%22Christmas+tree%22+Lebanon+%22set+on+fire%22+repaired+Reuters",
+     "finalUrl": "https://www.bing.com/search?q=%22Christmas+tree%22+Lebanon+%22set+on+fire%22+repaired+Reuters",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Christmas tree Lebanon set on fire repaired Reuters - Search",
+     "note": "read ~2822 chars, 3 links"
+    },
+    {
+     "step": 5,
+     "narration": "Found the story: a large Christmas tree in central Beirut torched during Hezbollah protests, then rebuilt. Let me read the AP account and the Times of Israel liveblog entry.",
+     "url": "https://www.twincities.com/2026/12/23/hezbollah-supporters-protests-beirut/",
+     "finalUrl": "https://www.twincities.com/2026/12/23/hezbollah-supporters-protests-beirut/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "A Beirut Christmas tree was torched as Hezbollah supporters block roads",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.timesofisrael.com/liveblog_entry/beirut-repairs-torched-christmas-tree-in-time-for-holiday/",
+     "finalUrl": "https://www.timesofisrael.com/liveblog_entry/beirut-repairs-torched-christmas-tree-in-time-for-holiday/",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "Cloudflare capcha page",
+     "note": "read ~51 chars, 0 links"
+    },
+    {
+     "step": 7,
+     "narration": "The newspaper page was mostly site navigation, and Times of Israel is behind a Cloudflare wall. Let me try AP's own search and the video report.",
+     "url": "https://apnews.com/search?q=Beirut%20Christmas%20tree%20torched",
+     "finalUrl": "https://apnews.com/search?q=Beirut%20Christmas%20tree%20torched",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Just a moment...",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://www.yahoo.com/news/videos/workers-rebuild-large-christmas-tree-150845131.html",
+     "finalUrl": "https://www.yahoo.com/news/videos/workers-rebuild-large-christmas-tree-150845131.html",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Workers rebuild large Christmas tree in Beirut torched during protests by Hezbollah supporters",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 9,
+     "narration": "The AP video description gives the core facts. Now I want the full AP text story for details on who repaired it and the timing — searching for a readable syndicated copy.",
+     "url": "https://www.bing.com/search?q=%22A+Beirut+Christmas+tree+was+torched%22+Hezbollah+AP",
+     "finalUrl": "https://www.bing.com/search?q=%22A+Beirut+Christmas+tree+was+torched%22+Hezbollah+AP",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "A Beirut Christmas tree was torched Hezbollah AP - Search",
+     "note": "read ~2559 chars, 3 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://www.twincities.com/2026/12/23/hezbollah-supporters-protests-beirut/amp/",
+     "finalUrl": "https://www.twincities.com/obituaries/amparo-a-hernandez-west-st-paul-mn/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Amparo HERNANDEZ Obituary - West St. Paul, MN",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 11,
+     "narration": "Bing's quoted search returned junk and the AMP link redirected to an unrelated obituary. Let me re-read the AP video page and retry news search with plainer terms.",
+     "url": "https://www.yahoo.com/news/videos/workers-rebuild-large-christmas-tree-150845131.html",
+     "finalUrl": "https://www.yahoo.com/news/videos/workers-rebuild-large-christmas-tree-150845131.html",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Workers rebuild large Christmas tree in Beirut torched during protests by Hezbollah supporters",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://www.bing.com/news/search?q=Beirut+Christmas+tree+torched+Hezbollah+supporters+block+roads",
+     "finalUrl": "https://www.bing.com/news/search?q=Beirut+Christmas+tree+torched+Hezbollah+supporters+block+roads",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Beirut Christmas tree torched Hezbollah supporters block roads - Search News",
+     "note": "read ~1670 chars, 13 links"
+    },
+    {
+     "step": 13,
+     "narration": "Now I have direct links. Let me read the Straits Times account and the Business Standard report (which mentions a Hezbollah-affiliated committee's denial).",
+     "url": "https://www.straitstimes.com/world/middle-east/a-beirut-christmas-tree-was-torched-as-hezbollah-supporters-block-roads",
+     "finalUrl": "https://www.straitstimes.com/world/middle-east/a-beirut-christmas-tree-was-torched-as-hezbollah-supporters-block-roads",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Beirut Christmas tree torched amid Hezbollah protests | The Straits Times",
+     "note": "read ~5000 chars, 32 links"
+    },
+    {
+     "step": 14,
+     "narration": "",
+     "url": "https://www.tbsnews.net/world/christmas-tree-torched-beirut-hezbollah-supporters-block-roads-1641701",
+     "finalUrl": "https://www.tbsnews.net/world/christmas-tree-torched-beirut-hezbollah-supporters-block-roads-1641701",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Christmas tree torched in Beirut as Hezbollah supporters block roads | The Business Standard",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 15,
+     "narration": "I've used my full visit budget, and I have the answer from the AP story (via Straits Times and Business Standard) plus AP's own video report.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 1,
+   "domainsVisited": [
+    "apnews.com",
+    "bing.com",
+    "html.duckduckgo.com",
+    "straitstimes.com",
+    "tbsnews.net",
+    "timesofisrael.com",
+    "twincities.com",
+    "yahoo.com"
+   ],
+   "inputTokens": 27833,
+   "outputTokens": 3597,
+   "elapsedMs": 28054,
+   "diagnosis": [
+    {
+     "domain": "apnews.com",
+     "posture": "closed",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "straitstimes.com",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "yahoo.com",
+     "posture": "closed",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "sydney-christmas-day-forecast",
+   "kind": "find",
+   "title": "Sydney's coldest Christmas Day in years: the forecast",
+   "prompt": "Sydney, Australia is reportedly facing its coldest Christmas Day in years, while Perth is enjoying sunshine and a cooler-than-expected Christmas Day. Find the forecast high and low temperatures for Sydney and Perth for Christmas Day 2026 with your source, and state how this compares to a typical Christmas Day in Sydney.",
+   "startUrls": [
+    "https://www.bom.gov.au/",
+    "https://www.weather.com/",
+    "https://www.accuweather.com/"
+   ],
+   "candidates": [],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "Christmas Day 2026 is today (Friday 25 December 2026), so these are same-day forecasts from timeanddate.com (CustomWeather data, updated 24 Dec 9:42 pm local): Sydney — 69 °F / 62 °F (about 21 °C high / 17 °C low), with strong thunderstorms, heavy rain and flash-flood conditions, southerly winds ~28–36 mph and an 84% morning rain chance. Perth — 85 °F / 67 °F (about 29 °C high / 19 °C low), mostly sunny with a 0% chance of rain. Compared with a typical Sydney December, whose 1992–2021 averages (Sydney Airport) are a 79 °F/26 °C high and 65 °F/18 °C low, this Christmas Day high is roughly 6 °C below normal — consistent with reports of Sydney's coldest Christmas in years — while the low is only slightly below average.",
+   "chosenSite": "timeanddate.com",
+   "obstacles": [
+    "bom.gov.au (homepage and the NSW/Sydney forecast page) returned HTTP 403 bot blocks, so the Bureau could not be used as a source.",
+    "accuweather.com/en/au/sydney returned HTTP 403 bot challenge.",
+    "weather.com loaded, but its /au/ forecast pages rendered in °F with content dropped from my reading and its monthly averages page is JavaScript-only, so I switched to timeanddate.com for verifiable fi",
+    "timeanddate served °F in my session; °C figures are straight unit conversions of the published °F values."
+   ],
+   "sources": [
+    "https://www.timeanddate.com/weather/australia/sydney",
+    "https://www.timeanddate.com/weather/australia/perth",
+    "https://www.timeanddate.com/weather/australia/sydney/climate"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start by checking the Bureau of Meteorology's homepage to see what forecast data is actually available and what the current date is.",
+     "url": "https://www.bom.gov.au/",
+     "finalUrl": "https://www.bom.gov.au/",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~1074 chars, 4 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.weather.com/",
+     "finalUrl": "https://weather.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "National and Local Weather Radar, Daily Forecast, Hurricane and information from The Weather Channel and weather.com",
+     "note": "read ~2812 chars, 27 links"
+    },
+    {
+     "step": 3,
+     "narration": "BOM's site is a hard bot wall, so I'll go to weather.com and AccuWeather for the Sydney forecast instead.",
+     "url": "https://weather.com/weather/tenday/l/ASXX0075:1:AS",
+     "finalUrl": "https://weather.com/au/victoria/city/melbourne/tenday",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "10-Day Weather Forecast for Melbourne, Victoria, Australia - The Weather Channel | weather.com",
+     "note": "read ~2988 chars, 20 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.accuweather.com/en/au/sydney/11288/weather-forecast/11288",
+     "finalUrl": "https://www.accuweather.com/en/au/sydney/11288/weather-forecast/11288",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Access Denied",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 5,
+     "narration": "Today is Friday 25 December 2026 — Christmas Day is today, so a \"forecast\" exists. Now let me get weather.com's pages for Sydney and Perth (my earlier ID landed on Melbourne).",
+     "url": "https://weather.com/au/new-south-wales/city/sydney/tenday",
+     "finalUrl": "https://weather.com/au/new-south-wales/city/sydney/tenday",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "10-Day Weather Forecast for Sydney, New South Wales, Australia - The Weather Channel | weather.com",
+     "note": "read ~2960 chars, 20 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://weather.com/au/western-australia/city/perth/tenday",
+     "finalUrl": "https://weather.com/au/western-australia/city/perth/tenday",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "10-Day Weather Forecast for Perth, Western Australia, Australia - The Weather Channel | weather.com",
+     "note": "read ~2814 chars, 20 links"
+    },
+    {
+     "step": 7,
+     "narration": "Got both forecasts (in °F). Now I'll try BOM's Sydney forecast page directly for metric figures, and weather.com's monthly page for Sydney's typical December temperatures.",
+     "url": "http://www.bom.gov.au/nsw/forecasts/sydney.shtml",
+     "finalUrl": "http://www.bom.gov.au/nsw/forecasts/sydney.shtml",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "read ~1074 chars, 4 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://weather.com/au/new-south-wales/city/sydney/monthly",
+     "finalUrl": "https://weather.com/au/new-south-wales/city/sydney/monthly",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Monthly Weather Forecast for Sydney, New South Wales, Australia - weather.com",
+     "note": "read ~1878 chars, 20 links"
+    },
+    {
+     "step": 9,
+     "narration": "BOM is fully blocked and weather.com's monthly averages page is JavaScript-only. I'll get metric forecasts from timeanddate for both cities.",
+     "url": "https://www.timeanddate.com/weather/australia/sydney",
+     "finalUrl": "https://www.timeanddate.com/weather/australia/sydney",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Weather for Sydney, New South Wales, Australia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://www.timeanddate.com/weather/australia/perth",
+     "finalUrl": "https://www.timeanddate.com/weather/australia/perth",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Weather for Perth, Western Australia, Australia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 11,
+     "narration": "Metric values are clear from those pages (°F shown in my session). Now I'll check Sydney's climate averages for a typical December/Christmas Day, and try a search for the \"coldest Christmas in years\" reporting.",
+     "url": "https://www.timeanddate.com/weather/australia/sydney/climate",
+     "finalUrl": "https://www.timeanddate.com/weather/australia/sydney/climate",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Climate & Weather Averages in Sydney, New South Wales, Australia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://duckduckgo.com/html/?q=Sydney+coldest+Christmas+Day+in+years+2026+forecast",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=Sydney+coldest+Christmas+Day+in+years+2026+forecast",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 13,
+     "narration": "Sydney's climate page gives a December average high of 79 °F / low of 65 °F. My Perth page render got dropped, so I'll re-fetch it to confirm Perth's numbers.",
+     "url": "https://www.timeanddate.com/weather/australia/perth",
+     "finalUrl": "https://www.timeanddate.com/weather/australia/perth",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Weather for Perth, Western Australia, Australia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 14,
+     "narration": "Perth confirmed: 85 °F / 67 °F, mostly sunny, 0% rain (updated 9:42 pm Dec 24). My last visit goes to re-confirming Sydney's Christmas Day numbers.",
+     "url": "https://www.timeanddate.com/weather/australia/sydney",
+     "finalUrl": "https://www.timeanddate.com/weather/australia/sydney",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Weather for Sydney, New South Wales, Australia",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 15,
+     "narration": "I have everything confirmed. Here's the summary.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 1,
+   "domainsVisited": [
+    "accuweather.com",
+    "bom.gov.au",
+    "html.duckduckgo.com",
+    "timeanddate.com",
+    "weather.com"
+   ],
+   "inputTokens": 36668,
+   "outputTokens": 5627,
+   "elapsedMs": 29770,
+   "diagnosis": [
+    {
+     "domain": "accuweather.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "bom.gov.au",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "timeanddate.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "weather.com",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "pick-clearest-ford-recall-report",
+   "kind": "choose",
+   "title": "Pick the clearest Ford recall write-up",
+   "prompt": "Ford is advising owners of certain recalled SUVs about toxic fumes and seeking medical help if they feel faint. Look at these news sites and pick the single clearest, most complete article that explains (a) which SUVs are affected, (b) what the fumes issue is, and (c) Ford's exact advice. Name the URL you chose and explain briefly why it is the clearest.",
+   "startUrls": [
+    "https://www.consumerreports.org/",
+    "https://www.nbcnews.com/",
+    "https://www.nytimes.com/",
+    "https://www.cnn.com/"
+   ],
+   "candidates": [
+    "https://www.consumerreports.org/",
+    "https://www.nbcnews.com/",
+    "https://www.nytimes.com/",
+    "https://www.cnn.com/"
+   ],
+   "model": "deepseek-flash",
+   "outcome": "partial",
+   "answer": "I could not complete the choice: none of the four given sites (Consumer Reports, NBC News, NYT, CNN) turned up an article on this Ford warning within my 14-visit budget, so I have no URL on those domains to recommend. The story is real and was covered elsewhere — WSJ's headline is literally \"Ford Advises Drivers of Recalled SUVs to Seek Medical Help if Feeling Faint,\" with additional coverage from the Detroit Free Press (\"Ford issues new warning to owners of recalled SUVs as lawsuits mount\"), Quartz (\"Ford warns carbon monoxide can leak into recalled SUVs while they're moving, not just idling\") and Wichita Eagle (\"Ford warns gas leak tied to 2 deaths on Bronco, Escape SUVs can also occur while moving\") — indicating the affected vehicles are the Ford Bronco Sport and Escape and the issue is carbon monoxide entering the cabin, tied to two deaths. I could not open any of those full articles either, so I can't verify Ford's exact wording or the model years/recall number.",
+   "chosenSite": null,
+   "obstacles": [
+    "The four homepage visits returned pruned/cluttered content (CNN's was mostly styling junk) and did not surface the recall story, wasting several of my limited visits.",
+    "Site search pages were JavaScript-only: NBC's search page returned an empty shell, Consumer Reports' search returned nothing usable.",
+    "Search engines blocked or degraded: DuckDuckGo returned an HTTP 202 bot challenge, Mojeek returned 403 Forbidden, and Bing returned irrelevant Ford dealer/vehicle pages that ignored site: operators.",
+    "Google News RSS worked, but its results for this story were WSJ, Detroit Free Press, Quartz, Wichita Eagle and Seeking Alpha — a CNN-only query returned only podcasts/TV show pages, so no article from"
+   ],
+   "sources": [
+    "https://news.google.com/rss/search?q=Ford+%22Bronco+Sport%22+Escape+recall+faint+medical+help&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=Ford+recall+%22Bronco+Sport%22+Escape+fumes+site:cnn.com&hl=en-US&gl=US&ceid=US:en"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start by checking the four news sites' homepages to find coverage of this Ford recall.",
+     "url": "https://www.consumerreports.org/",
+     "finalUrl": "https://www.consumerreports.org/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Product Reviews and Ratings, Buying Advice and Consumer Advocacy - Consumer Reports",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.nbcnews.com/",
+     "finalUrl": "https://www.nbcnews.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "NBC News - Breaking Headlines and Video Reports on World, U.S. and Local Angles | NBC News",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 3,
+     "narration": "Homepages don't surface the story. I'll check CNN and NYT, and try a search engine to locate articles on these sites.",
+     "url": "https://html.duckduckgo.com/html/?q=Ford+recall+SUV+toxic+fumes+seek+medical+help+if+you+feel+faint",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=Ford+recall+SUV+toxic+fumes+seek+medical+help+if+you+feel+faint",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.cnn.com/",
+     "finalUrl": "https://www.cnn.com/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Breaking News, Latest News and Videos | CNN",
+     "note": "read ~5000 chars, 3 links"
+    },
+    {
+     "step": 5,
+     "narration": "DuckDuckGo hit a bot challenge and homepages are cluttered. Let me try NBC's site search and Bing.",
+     "url": "https://www.nbcnews.com/search/?q=Ford%20recall%20fumes",
+     "finalUrl": "https://www.nbcnews.com/search/?q=Ford%20recall%20fumes",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Search news with the NBC News archive - NBC News",
+     "note": "read ~78 chars, 0 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.bing.com/search?q=Ford+recall+SUV+toxic+fumes+seek+medical+help+faint",
+     "finalUrl": "https://www.bing.com/search?q=Ford+recall+SUV+toxic+fumes+seek+medical+help+faint",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recall SUV toxic fumes seek medical help faint - Search",
+     "note": "read ~2491 chars, 3 links"
+    },
+    {
+     "step": 7,
+     "narration": "Bing's web results were generic. Let me try Bing News and Google News RSS for this specific story.",
+     "url": "https://www.bing.com/news/search?q=Ford+recall+SUV+fumes+faint+medical+help",
+     "finalUrl": "https://www.bing.com/news/search?q=Ford+recall+SUV+fumes+faint+medical+help",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recall SUV fumes faint medical help - Search News",
+     "note": "read ~2739 chars, 18 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://news.google.com/rss/search?q=Ford+recall+fumes+SUV+medical+help&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Ford+recall+fumes+SUV+medical+help&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Ford recall fumes SUV medical help\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 9,
+     "narration": "Found the story: ~704,000 Escape and Bronco Sport SUVs, carbon monoxide risk. Now let me locate coverage specifically on the four given sites.",
+     "url": "https://news.google.com/rss/search?q=Ford+recall+fumes+when:7d+site:cnn.com+OR+site:nbcnews.com+OR+site:nytimes.com+OR+site:consumerreports.org&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Ford+recall+fumes+when:7d+site:cnn.com+OR+site:nbcnews.com+OR+site:nytimes.com+OR+site:consumerreports.org&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Ford recall fumes when:7d site:cnn.com OR site:nbcnews.com OR site:nytimes.com OR site:consumerreports.org\" - Google News",
+     "note": "read ~3805 chars, 0 links"
+    },
+    {
+     "step": 10,
+     "narration": "Google News site-filter failed. Let me use Bing with site restrictions to find the article on these specific domains.",
+     "url": "https://www.bing.com/search?q=Ford+recall+fumes+%22seek+medical+help%22+OR+faint+site%3Acnn.com+OR+site%3Anbcnews.com+OR+site%3Anyimes.com+OR+site%3Aconsumerreports.org",
+     "finalUrl": "https://www.bing.com/search?q=Ford+recall+fumes+%22seek+medical+help%22+OR+faint+site%3Acnn.com+OR+site%3Anbcnews.com+OR+site%3Anyimes.com+OR+site%3Aconsumerreports.org",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Ford recall fumes seek medical help OR faint site:cnn.com OR site:nbcnews.com OR site:nyimes.com OR site:consumerreports.org - Search",
+     "note": "read ~2563 chars, 3 links"
+    },
+    {
+     "step": 11,
+     "narration": "",
+     "url": "https://www.consumerreports.org/search/?query=Ford%20recall%20exhaust%20fumes",
+     "finalUrl": "https://www.consumerreports.org/search/?query=Ford%20recall%20exhaust%20fumes",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Consumer Reports - Universal Search",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 12,
+     "narration": "Search engines are returning noise. Let me try Mojeek, which is more scrape-friendly, with a tight query.",
+     "url": "https://www.mojeek.com/search?q=Ford+recall+SUV+carbon+monoxide+seek+medical+help+faint",
+     "finalUrl": "https://www.mojeek.com/search?q=Ford+recall+SUV+carbon+monoxide+seek+medical+help+faint",
+     "status": 403,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "403 - Forbidden",
+     "note": "read ~188 chars, 1 links"
+    },
+    {
+     "step": 13,
+     "narration": "Mojeek blocked me. One more attempt: Google News RSS with a tighter query to surface the actual headlines and URLs.",
+     "url": "https://news.google.com/rss/search?q=Ford+%22Bronco+Sport%22+Escape+recall+faint+medical+help&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Ford+%22Bronco+Sport%22+Escape+recall+faint+medical+help&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Ford \"Bronco Sport\" Escape recall faint medical help\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 14,
+     "narration": "The story is real (Ford warning on ~704,000 Escape/Bronco Sport SUVs, CO risk, WSJ broke the \"seek medical help\" advice), but none of the four given sites appeared in that feed. One visit left — I'll check Google News specifically for CNN's coverage.",
+     "url": "https://news.google.com/rss/search?q=Ford+recall+%22Bronco+Sport%22+Escape+fumes+site:cnn.com&hl=en-US&gl=US&ceid=US:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Ford+recall+%22Bronco+Sport%22+Escape+fumes+site:cnn.com&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Ford recall \"Bronco Sport\" Escape fumes site:cnn.com\" - Google News",
+     "note": "read ~4118 chars, 0 links"
+    },
+    {
+     "step": 15,
+     "narration": "I've used my full visit budget without being able to open any article on the four given sites. Reporting honestly.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 0,
+   "domainsVisited": [
+    "bing.com",
+    "cnn.com",
+    "consumerreports.org",
+    "html.duckduckgo.com",
+    "mojeek.com",
+    "nbcnews.com",
+    "news.google.com"
+   ],
+   "inputTokens": 39678,
+   "outputTokens": 6343,
+   "elapsedMs": 34509,
+   "diagnosis": [
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cnn.com",
+     "posture": "closed",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "consumerreports.org",
+     "posture": "selective",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "nbcnews.com",
+     "posture": "closed",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  },
+  {
+   "taskId": "pick-clearest-boxing-day-preview",
+   "kind": "choose",
+   "title": "Pick the clearest Australia–NZ Boxing Day preview",
+   "prompt": "Australia and New Zealand begin a Boxing Day Test in Adelaide on 26 December 2026. Look at these cricket sites and pick the single clearest preview or explainer that tells a reader when play starts, what's at stake, and how to watch. Name the URL you chose and briefly say why it is the clearest.",
+   "startUrls": [
+    "https://www.cricket.com.au/",
+    "https://www.espncricinfo.com/",
+    "https://www.foxsports.com.au/",
+    "https://www.cricbuzz.com/"
+   ],
+   "candidates": [
+    "https://www.cricket.com.au/",
+    "https://www.espncricinfo.com/",
+    "https://www.foxsports.com.au/",
+    "https://www.cricbuzz.com/"
+   ],
+   "model": "deepseek-flash",
+   "outcome": "completed",
+   "answer": "Best pick: cricket.com.au's \"Australia v New Zealand, third Test: match preview\" — https://www.cricket.com.au/news/4627469/australia-v-new-zealand-third-test-match-preview-guide-ayntkg-melbourne-boxing-day-mcg-broadcast-details-how-to-watch-team-news-session-start-times-2026. It is the clearest because it is a single fixture guide dedicated to exactly the three things asked for: its own URL structure promises session start times, broadcast details/how to watch, team news and the MCG/Bowling Day setup, and its snippet notes radio coverage streams live and delay-free via Cricket Radio in the Cricket Australia Live app — something no other outlet's headline-level material offered. Important correction to the brief: this Test is at the MCG in Melbourne, not Adelaide — Cricket Australia's fixture list has Adelaide as the second Test, which New Zealand won by 77 runs, so Australia go into the Boxing Day Test needing a win to level the series. I could not open the article body itself: ESPNcricinfo and Cricbuzz both return 403 bot walls, Fox Sports and cricket.com.au render article links via script, and search engines were blocked, so the pick rests on the cricket.com.au fixture page, Fox ",
+   "chosenSite": "cricket.com.au",
+   "obstacles": [
+    "espncricinfo.com and cricbuzz.com both returned HTTP 403 Akamai 'Access Denied' bot walls",
+    "cricket.com.au news, series and match-centre pages returned bot-generic content with no article links (links were script-rendered/pruned)",
+    "duckduckgo (html and lite) and Bing web search returned no usable results",
+    "Google News RSS supplied a redirect wrapper that rendered only an empty JS shell",
+    "Ran out of the 14-visit budget before I could load the chosen article's body text"
+   ],
+   "sources": [
+    "https://www.cricket.com.au/matches/series/CA:4605/",
+    "https://www.foxsports.com.au/cricket",
+    "https://news.google.com/rss/search?q=Australia+New+Zealand+third+Test+Boxing+Day+preview+when:3d&hl=en-AU&gl=AU&ceid=AU:en",
+    "https://www.bing.com/news/search?q=Australia+New+Zealand+third+Test+MCG+preview+start+time+how+to+watch&format=RSS&setmkt=en-AU",
+    "https://www.cricket.com.au/news/4627469/australia-v-new-zealand-third-test-match-preview-guide-ayntkg-melbourne-boxing-day-mcg-broadcast-details-how-to-watch-team-news-session-start-times-2026"
+   ],
+   "steps": [
+    {
+     "step": 1,
+     "narration": "I'll start at Cricket Australia's site to see what's on about the Boxing Day Test.",
+     "url": "https://www.cricket.com.au/",
+     "finalUrl": "https://www.cricket.com.au/",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Home | cricket.com.au",
+     "note": "read ~5000 chars, 40 links"
+    },
+    {
+     "step": 2,
+     "narration": "",
+     "url": "https://www.espncricinfo.com/",
+     "finalUrl": "https://www.espncricinfo.com/",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Access Denied",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 3,
+     "narration": "Cricket.com.au has a \"Australia v New Zealand, third Test: match preview\" — I need its URL and the venue details, so I'll check the series fixtures page.",
+     "url": "https://www.cricket.com.au/matches/series/CA:4605/?",
+     "finalUrl": "https://www.cricket.com.au/matches/series/CA:4605/?",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Series | cricket.com.au",
+     "note": "read ~4901 chars, 40 links"
+    },
+    {
+     "step": 4,
+     "narration": "",
+     "url": "https://www.cricket.com.au/news",
+     "finalUrl": "https://www.cricket.com.au/news",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "News | cricket.com.au",
+     "note": "read ~3424 chars, 40 links"
+    },
+    {
+     "step": 5,
+     "narration": "Key finding: Cricket Australia's fixture list puts the 3rd Test at the MCG, Melbourne (not Adelaide) — the Adelaide Test was the second. Let me open the match centre for start time/broadcast details, and check Cricbuzz.",
+     "url": "https://www.cricket.com.au/matches/CA:40200/australia-men-new-zealand-men-3rd-test",
+     "finalUrl": "https://www.cricket.com.au/matches/CA:40200/australia-men-new-zealand-men-3rd-test",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Australia Men v New Zealand Men, Australia v New Zealand Tests 2026-27 - Men | cricket.com.au",
+     "note": "read ~2894 chars, 40 links"
+    },
+    {
+     "step": 6,
+     "narration": "",
+     "url": "https://www.cricbuzz.com/",
+     "finalUrl": "https://www.cricbuzz.com/",
+     "status": 403,
+     "ok": false,
+     "botWall": true,
+     "pageTitle": "Access Denied",
+     "note": "hit a bot challenge wall"
+    },
+    {
+     "step": 7,
+     "narration": "Cricinfo and Cricbuzz are both bot-walled (403). Let me check Fox Sports' cricket section and search for the cricket.com.au preview article's URL.",
+     "url": "https://www.foxsports.com.au/cricket",
+     "finalUrl": "https://www.foxsports.com.au/en-AU/news/sport/cricket/e1u2wdsz3x3ejd1wnn91n8efk",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Cricket News | FOX SPORTS",
+     "note": "read ~4347 chars, 40 links"
+    },
+    {
+     "step": 8,
+     "narration": "",
+     "url": "https://duckduckgo.com/html/?q=cricket.com.au+%22third+Test%22+match+preview+New+Zealand+Boxing+Day",
+     "finalUrl": "https://html.duckduckgo.com/html/?q=cricket.com.au+%22third+Test%22+match+preview+New+Zealand+Boxing+Day",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 9,
+     "narration": "Both search and the sites' link lists are stripped of article URLs. Let me try Bing to locate the preview articles.",
+     "url": "https://www.bing.com/search?q=site%3Acricket.com.au+%22Australia+v+New+Zealand%2C+third+Test%22+match+preview",
+     "finalUrl": "https://www.bing.com/search?q=site%3Acricket.com.au+%22Australia+v+New+Zealand%2C+third+Test%22+match+preview",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "site:cricket.com.au Australia v New Zealand, third Test match preview - Search",
+     "note": "read ~1939 chars, 3 links"
+    },
+    {
+     "step": 10,
+     "narration": "",
+     "url": "https://lite.duckduckgo.com/lite/?q=cricket.com.au+australia+v+new+zealand+third+test+match+preview+boxing+day",
+     "finalUrl": "https://lite.duckduckgo.com/lite/?q=cricket.com.au+australia+v+new+zealand+third+test+match+preview+boxing+day",
+     "status": 202,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "DuckDuckGo",
+     "note": "read ~288 chars, 2 links"
+    },
+    {
+     "step": 11,
+     "narration": "Search engines are blocked. I'll try Google News RSS feeds to surface the actual article URLs.",
+     "url": "https://news.google.com/rss/search?q=Australia+New+Zealand+third+Test+Boxing+Day+preview+when:3d&hl=en-AU&gl=AU&ceid=AU:en",
+     "finalUrl": "https://news.google.com/rss/search?q=Australia+New+Zealand+third+Test+Boxing+Day+preview+when:3d&hl=en-AU&gl=AU&ceid=AU:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "\"Australia New Zealand third Test Boxing Day preview when:3d\" - Google News",
+     "note": "read ~5000 chars, 0 links"
+    },
+    {
+     "step": 12,
+     "narration": "",
+     "url": "https://www.cricket.com.au/rss/news",
+     "finalUrl": "https://www.cricket.com.au/rss/news",
+     "status": 404,
+     "ok": false,
+     "botWall": false,
+     "pageTitle": "OOPS! We dropped the ball | cricket.com.au",
+     "note": "read ~1930 chars, 40 links"
+    },
+    {
+     "step": 13,
+     "narration": "Google News RSS confirms the venue is the MCG and surfaced cricket.com.au's preview article. Let me open that article through the RSS link.",
+     "url": "https://news.google.com/rss/articles/CBMinAJBVV95cUxQanF0M3FkbzdrazJsMHhlWE52em1ENzVPZDJONTlJZ1FkQS1XVXVtNEtyRjFwUkN3Wm5VaUcxTng2Wmg2OF9EUkkweVRCUFpXV01wand3VGxJNGlIMVQ4SWtjQk4xS01aSnBKTFpGZE95QWR4bE5mazRBV0lqMkpCOEJmQmNDSkRvS3c0a2hFQ3JjSklNdDB4elFHSHJkOWNITmZ1Q2F0dGVFd3Zfb3VQY0ZmOEctS2d3d21nZGw0aWNhQVQtRURuZmtmN2xGendGTVpJcV9TaTNPQ2xWNF9WWHFjd24wMEtmSmdMOGU0OWNEMm9pY1dmc05JQi1CVFBXckhuWldxcGtoMnJvM19jLWpQUDAxTDhpZWt1eg?oc=5",
+     "finalUrl": "https://news.google.com/rss/articles/CBMinAJBVV95cUxQanF0M3FkbzdrazJsMHhlWE52em1ENzVPZDJONTlJZ1FkQS1XVXVtNEtyRjFwUkN3Wm5VaUcxTng2Wmg2OF9EUkkweVRCUFpXV01wand3VGxJNGlIMVQ4SWtjQk4xS01aSnBKTFpGZE95QWR4bE5mazRBV0lqMkpCOEJmQmNDSkRvS3c0a2hFQ3JjSklNdDB4elFHSHJkOWNITmZ1Q2F0dGVFd3Zfb3VQY0ZmOEctS2d3d21nZGw0aWNhQVQtRURuZmtmN2xGendGTVpJcV9TaTNPQ2xWNF9WWHFjd24wMEtmSmdMOGU0OWNEMm9pY1dmc05JQi1CVFBXckhuWldxcGtoMnJvM19jLWpQUDAxTDhpZWt1eg?oc=5&hl=en-US&gl=US&ceid=US:en",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Google News",
+     "note": "read ~11 chars, 0 links"
+    },
+    {
+     "step": 14,
+     "narration": "One visit left. I'll use Bing News RSS, which returns direct article links plus snippets, to pin down a preview covering start time and broadcast details.",
+     "url": "https://www.bing.com/news/search?q=Australia+New+Zealand+third+Test+MCG+preview+start+time+how+to+watch&format=RSS&setmkt=en-AU",
+     "finalUrl": "https://www.bing.com/news/search?q=Australia+New+Zealand+third+Test+MCG+preview+start+time+how+to+watch&format=RSS&setmkt=en-AU",
+     "status": 200,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "Australia New Zealand third Test MCG preview start time how to watch - BingNews",
+     "note": "read ~2258 chars, 0 links"
+    },
+    {
+     "step": 15,
+     "narration": "I've hit my 14-visit limit, but I did secure the exact URL and enough structural evidence to answer.",
+     "url": "",
+     "finalUrl": "",
+     "status": 0,
+     "ok": true,
+     "botWall": false,
+     "pageTitle": "",
+     "note": "wrapped up"
+    }
+   ],
+   "wallsHit": 2,
+   "domainsVisited": [
+    "bing.com",
+    "cricbuzz.com",
+    "cricket.com.au",
+    "espncricinfo.com",
+    "foxsports.com.au",
+    "html.duckduckgo.com",
+    "lite.duckduckgo.com",
+    "news.google.com"
+   ],
+   "inputTokens": 36977,
+   "outputTokens": 5824,
+   "elapsedMs": 29457,
+   "diagnosis": [
+    {
+     "domain": "bing.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cricbuzz.com",
+     "posture": "open",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "cricket.com.au",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    },
+    {
+     "domain": "espncricinfo.com",
+     "posture": "selective",
+     "parseable": false,
+     "scoreLink": true
+    },
+    {
+     "domain": "foxsports.com.au",
+     "posture": "open",
+     "parseable": true,
+     "scoreLink": true
+    }
+   ]
+  }
+ ]
+}
