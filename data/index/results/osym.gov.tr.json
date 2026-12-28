@@ -1,10 +1,10 @@
 {
  "domain": "osym.gov.tr",
- "checkedAt": "2026-12-21T16:03:23.806Z",
+ "checkedAt": "2026-12-28T17:08:47.152Z",
  "status": "complete",
- "elapsedMs": 15105,
- "score": 45,
- "grade": "D",
+ "elapsedMs": 12159,
+ "score": 25,
+ "grade": "F",
  "posture": "open",
  "paradox": false,
  "checks": [
@@ -22,15 +22,15 @@
    "status": "pass",
    "points": 15,
    "maxPoints": 15,
-   "detail": "robots.txt could not be read (HTTP no answer), so the site's AI policy is unknown. Scored as no rules, as RFC 9309 treats an unavailable file."
+   "detail": "robots.txt could not be read (a web page was served in its place), so the site's AI policy is unknown. Scored as no rules, as RFC 9309 treats an unavailable file."
   },
   {
    "id": "A3",
    "title": "Content readable without a browser",
-   "status": "pass",
-   "points": 25,
+   "status": "fail",
+   "points": 0,
    "maxPoints": 25,
-   "detail": "Plain fetch of the homepage yields ~7643 words of visible text."
+   "detail": "Plain fetch of the homepage yields ~37 words of visible text."
   },
   {
    "id": "A4",
@@ -43,18 +43,18 @@
   {
    "id": "A5",
    "title": "Sitemap discoverable",
-   "status": "fail",
-   "points": 0,
+   "status": "pass",
+   "points": 10,
    "maxPoints": 10,
-   "detail": "No sitemap found."
+   "detail": "Sitemap advertised in robots.txt or served at /sitemap.xml."
   },
   {
    "id": "A6",
    "title": "Everyday agent tasks reachable from the homepage",
    "status": "fail",
-   "points": 5,
+   "points": 0,
    "maxPoints": 20,
-   "detail": "Reached from homepage: support/contact (/Sayfa/Iletisim)."
+   "detail": "The homepage answered 200, but a plain fetch of it yields no readable page (see A3), so there were no links to follow. This scores zero because an agent reads what you sent, not what renders in a browser; it is not evidence the pages are missing."
   },
   {
    "id": "B1",
@@ -123,7 +123,7 @@
   "ucp": false,
   "nlweb": false,
   "structuredData": false,
-  "sitemap": false,
-  "parseableText": true
+  "sitemap": true,
+  "parseableText": false
  }
 }
